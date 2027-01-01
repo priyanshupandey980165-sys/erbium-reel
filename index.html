@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Erbium — The New Year Party (9:16 3D Commercial)</title>
+  <title>Erbium — 3D Reel Studio (Voice + Export)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -15,7 +15,10 @@
       --neon: #ff6b9d;
       --gold: #ffd166;
       --mint: #2ee59d;
-      --bg: #07050c;
+      --panel: #110c1b;
+      --card: #191228;
+      --line: rgba(255, 255, 255, 0.11);
+      --muted: rgba(255, 255, 255, 0.62);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,28 +26,41 @@
     html, body {
       width: 100%;
       height: 100%;
-      background: #040308;
+      background: #06040b;
       color: #ffffff;
       font-family: "DM Sans", system-ui, sans-serif;
       overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
       user-select: none;
     }
 
-    /* 9:16 Vertical Stage */
+    /* Main Workspace Layout */
+    #workspace {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 14px 16px 66px;
+    }
+
+    body.clean-mode #workspace {
+      padding: 0;
+      gap: 0;
+    }
+
+    /* 9:16 Vertical Preview Stage */
     #stage {
       position: relative;
-      height: min(96vh, calc(96vw * 16 / 9));
-      width: calc(min(96vh, calc(96vw * 16 / 9)) * 9 / 16);
-      max-width: 100vw;
-      max-height: 100vh;
+      height: min(calc(100vh - 86px), calc(92vw * 16 / 9));
+      width: calc(min(calc(100vh - 86px), calc(92vw * 16 / 9)) * 9 / 16);
+      max-width: 100%;
       aspect-ratio: 9 / 16;
-      background: var(--bg);
+      background: #07050c;
       border-radius: 22px;
       overflow: hidden;
-      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 107, 157, 0.22);
+      flex-shrink: 0;
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 0 1.5px rgba(255, 107, 157, 0.28);
     }
 
     body.clean-mode #stage {
@@ -54,7 +70,7 @@
       box-shadow: none;
     }
 
-    #gl-canvas {
+    #gl-canvas, #hud-canvas {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -62,514 +78,341 @@
       display: block;
     }
 
-    /* Subtle Cinematic Vignette & Lens Bloom */
-    .cinema-vignette {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 4;
-      background:
-        radial-gradient(circle at 50% 42%, transparent 48%, rgba(4, 2, 10, 0.62) 100%),
-        linear-gradient(180deg, rgba(6, 3, 12, 0.45) 0%, transparent 18%, transparent 78%, rgba(6, 3, 12, 0.72) 100%);
-    }
+    #hud-canvas { pointer-events: none; z-index: 5; }
 
-    /* Overlay Layer inside 9:16 */
-    #hud {
-      position: absolute;
-      inset: 0;
-      z-index: 10;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    /* Flash Transition */
-    #flash-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      pointer-events: none;
-      background: radial-gradient(circle at 50% 50%, rgba(255, 120, 168, 0.9), rgba(255, 46, 99, 0.35));
-      opacity: 0;
-    }
-
-    /* Scene 1 & 2 Subtle Top Pill */
-    .ny-badge {
-      position: absolute;
-      top: 6.5%;
-      left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(20, 10, 28, 0.62);
-      border: 1px solid rgba(255, 209, 102, 0.45);
-      backdrop-filter: blur(10px);
-      font-family: "Sora", sans-serif;
-      font-size: clamp(10px, 1.5vh, 13px);
-      font-weight: 700;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--gold);
-      white-space: nowrap;
-      opacity: 0;
-      box-shadow: 0 8px 26px rgba(255, 209, 102, 0.22);
-    }
-
-    /* Scene 3: Expense Chaos Bubbles */
-    .chaos-layer {
-      position: absolute;
-      inset: 0;
-      opacity: 0;
-    }
-
-    .chaos-title {
-      position: absolute;
-      top: 8%;
-      left: 50%;
-      transform: translateX(-50%);
-      text-align: center;
-      width: 88%;
-    }
-
-    .chaos-title span {
-      display: inline-block;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(255, 46, 99, 0.18);
-      border: 1px solid rgba(255, 46, 99, 0.5);
-      font-family: "Sora", sans-serif;
-      font-size: clamp(10px, 1.45vh, 12px);
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: #ff8fb1;
-      margin-bottom: 6px;
-    }
-
-    .chaos-title h2 {
-      font-family: "Sora", sans-serif;
-      font-size: clamp(18px, 2.9vh, 26px);
-      font-weight: 800;
-      letter-spacing: -0.03em;
-      text-shadow: 0 6px 24px rgba(0, 0, 0, 0.7);
-    }
-
-    .chaos-bubble {
-      position: absolute;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 13px;
-      border-radius: 16px;
-      background: rgba(16, 14, 28, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      backdrop-filter: blur(12px);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
-      transform-origin: center;
-      opacity: 0;
-    }
-
-    .chaos-bubble .ic {
-      font-size: clamp(16px, 2.4vh, 21px);
-      line-height: 1;
-    }
-
-    .chaos-bubble .meta b {
-      display: block;
-      font-family: "Sora", sans-serif;
-      font-size: clamp(11px, 1.6vh, 14px);
-      color: #fff;
-    }
-
-    .chaos-bubble .meta small {
-      display: block;
-      font-family: "JetBrains Mono", monospace;
-      font-size: clamp(10px, 1.4vh, 12px);
-      color: #ff7aa8;
-      font-weight: 700;
-    }
-
-    .cb-1 { top: 21%; left: 7%; }
-    .cb-2 { top: 30%; right: 6%; }
-    .cb-3 { top: 41%; left: 10%; }
-    .cb-4 {
-      top: 52%;
-      right: 8%;
-      background: rgba(255, 46, 99, 0.24);
-      border-color: rgba(255, 107, 157, 0.55);
-    }
-
-    /* Comedic Idea Pop */
-    #idea-pop {
-      position: absolute;
-      top: 25%;
-      left: 50%;
-      transform: translateX(-50%) scale(0.4);
-      padding: 8px 16px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #ff2e63, #ff7aa8);
-      color: #fff;
-      font-family: "Sora", sans-serif;
-      font-size: clamp(12px, 1.7vh, 15px);
-      font-weight: 800;
-      letter-spacing: -0.01em;
-      box-shadow: 0 12px 32px rgba(255, 46, 99, 0.55);
-      opacity: 0;
-      white-space: nowrap;
-    }
-
-    /* Scene 4: Sleek Erbium App UI Card */
-    #erbium-ui-wrap {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18% 6.5% 10%;
-      perspective: 1100px;
-      opacity: 0;
-    }
-
-    .erb-phone-card {
-      width: 100%;
-      border-radius: 26px;
-      padding: 16px 15px;
-      background: linear-gradient(160deg, rgba(24, 15, 32, 0.92), rgba(11, 8, 18, 0.95));
-      border: 1.5px solid rgba(255, 92, 138, 0.42);
-      box-shadow:
-        0 26px 70px rgba(0, 0, 0, 0.72),
-        0 0 40px rgba(255, 46, 99, 0.22),
-        inset 0 1px 0 rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(18px);
-      transform: rotateY(-12deg) rotateX(6deg) translateY(40px) scale(0.92);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .ui-scan-line {
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 3px;
-      top: -10px;
-      background: linear-gradient(90deg, transparent, #ff4d88, #ffffff, #ff4d88, transparent);
-      box-shadow: 0 0 18px #ff2e63;
-      opacity: 0;
-    }
-
-    .ui-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 11px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
-    }
-
-    .ui-brand {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ui-mini-er {
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      background: linear-gradient(145deg, #ff2e63, #9e0732);
-      border: 1px solid rgba(255, 214, 230, 0.5);
-      display: grid;
-      place-items: center;
-      font-family: "Sora", sans-serif;
-      font-size: 13px;
-      font-weight: 800;
-      box-shadow: 0 6px 16px rgba(255, 46, 99, 0.45);
-    }
-
-    .ui-brand-txt b {
-      display: block;
-      font-family: "Sora", sans-serif;
-      font-size: clamp(12px, 1.7vh, 14px);
-      line-height: 1.1;
-    }
-
-    .ui-brand-txt small {
-      display: block;
-      font-size: clamp(9.5px, 1.25vh, 11px);
-      color: rgba(255, 255, 255, 0.62);
-    }
-
-    .ui-total-pill {
-      text-align: right;
-    }
-
-    .ui-total-pill small {
-      display: block;
-      font-size: 9px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #ff8fb1;
-      font-weight: 700;
-    }
-
-    .ui-total-pill strong {
-      font-family: "JetBrains Mono", monospace;
-      font-size: clamp(13px, 1.9vh, 16px);
-      color: #ffffff;
-    }
-
-    .ui-section-label {
-      font-size: 9.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.1em;
-      color: rgba(255, 255, 255, 0.52);
-      margin-bottom: 6px;
-    }
-
-    .ui-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 11px;
-    }
-
-    .ui-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.07);
-      opacity: 0;
-      transform: translateX(-14px);
-    }
-
-    .ui-row-l {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .ui-row-l b {
-      display: block;
-      font-size: clamp(11px, 1.5vh, 13px);
-      font-weight: 700;
-    }
-
-    .ui-row-l small {
-      display: block;
-      font-size: clamp(9px, 1.2vh, 10.5px);
-      color: rgba(255, 255, 255, 0.58);
-    }
-
-    .ui-amt {
-      font-family: "JetBrains Mono", monospace;
-      font-size: clamp(11px, 1.55vh, 13px);
-      font-weight: 700;
-      color: #ffd6e6;
-    }
-
-    .ui-settle-box {
-      padding: 10px;
-      border-radius: 15px;
-      background: linear-gradient(145deg, rgba(46, 229, 157, 0.13), rgba(255, 46, 99, 0.09));
-      border: 1px solid rgba(46, 229, 157, 0.36);
-      opacity: 0;
-      transform: translateY(12px);
-    }
-
-    .ui-settle-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 7px;
-    }
-
-    .ui-settle-head span {
-      font-family: "Sora", sans-serif;
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--mint);
-    }
-
-    .ui-settle-head em {
-      font-style: normal;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px;
-      color: rgba(255, 255, 255, 0.78);
-    }
-
-    .settle-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 5px 0;
-      font-size: clamp(10.5px, 1.45vh, 12.5px);
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.09);
-    }
-
-    .settle-item:last-of-type { border-bottom: 0; }
-
-    .settle-item strong {
-      font-family: "JetBrains Mono", monospace;
-      color: var(--mint);
-    }
-
-    .ui-upi-pill {
-      margin-top: 8px;
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 11px;
-      background: linear-gradient(90deg, #ff2e63, #ff5c8a);
-      text-align: center;
-      font-family: "Sora", sans-serif;
-      font-size: clamp(10.5px, 1.45vh, 12px);
-      font-weight: 800;
-      letter-spacing: 0.02em;
-      color: #fff;
-      box-shadow: 0 8px 22px rgba(255, 46, 99, 0.45);
-      transform: scale(0.9);
-      opacity: 0;
-    }
-
-    /* Scene 5: Final Brand Reveal Typography */
-    #brand-reveal {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 11% 7% 9.5%;
-      text-align: center;
-      opacity: 0;
-    }
-
-    .reveal-top-headline {
-      font-family: "Sora", sans-serif;
-      font-size: clamp(18px, 3vh, 27px);
-      font-weight: 800;
-      line-height: 1.16;
-      letter-spacing: -0.03em;
-      text-transform: uppercase;
-      text-shadow: 0 8px 30px rgba(0, 0, 0, 0.85);
-      transform: translateY(18px);
-      opacity: 0;
-    }
-
-    .reveal-top-headline .hl {
-      background: linear-gradient(90deg, #ff5c8a, #ffd166);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .reveal-bottom-lockup {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 7px;
-      transform: translateY(20px);
-      opacity: 0;
-    }
-
-    .reveal-wordmark {
-      font-family: "Sora", sans-serif;
-      font-size: clamp(32px, 5.2vh, 46px);
-      font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1;
-      color: #ffffff;
-      text-shadow: 0 0 28px rgba(255, 46, 99, 0.65), 0 8px 24px rgba(0, 0, 0, 0.8);
-    }
-
-    .reveal-tagline {
-      font-size: clamp(12px, 1.75vh, 15.5px);
-      font-weight: 600;
-      color: #ffd6e6;
-      line-height: 1.35;
-      max-width: 92%;
-      text-shadow: 0 4px 16px rgba(0, 0, 0, 0.8);
-    }
-
-    .reveal-url {
-      margin-top: 4px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: rgba(255, 46, 99, 0.2);
-      border: 1px solid rgba(255, 122, 168, 0.55);
-      font-family: "JetBrains Mono", monospace;
-      font-size: clamp(10px, 1.4vh, 12px);
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      color: #ffffff;
-    }
-
-    /* Start Overlay */
+    /* Start Gate inside Stage */
     #start-gate {
       position: absolute;
       inset: 0;
-      z-index: 40;
+      z-index: 30;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      background: radial-gradient(circle at 50% 45%, rgba(45, 10, 28, 0.72), rgba(6, 4, 12, 0.92));
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      background: radial-gradient(circle at 50% 45%, rgba(45, 10, 28, 0.72), rgba(6, 4, 12, 0.9));
       backdrop-filter: blur(8px);
-      transition: opacity 0.35s ease;
+      transition: opacity 0.3s ease;
     }
-
-    #start-gate.hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+    #start-gate.hidden { opacity: 0; pointer-events: none; }
 
     #play-start-btn {
       border: 0;
-      padding: 15px 28px;
+      padding: 14px 26px;
       border-radius: 999px;
       background: linear-gradient(135deg, #ff2e63, #d90b42);
       color: #fff;
       font-family: "Sora", sans-serif;
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 800;
-      letter-spacing: 0.02em;
       cursor: pointer;
-      box-shadow: 0 14px 40px rgba(255, 46, 99, 0.55), 0 0 0 2px rgba(255, 214, 230, 0.35) inset;
-      transition: transform 0.16s ease;
+      box-shadow: 0 14px 36px rgba(255, 46, 99, 0.52), 0 0 0 1.5px rgba(255, 214, 230, 0.35) inset;
+      transition: transform 0.15s ease;
     }
-
     #play-start-btn:hover { transform: scale(1.04); }
     #play-start-btn:active { transform: scale(0.97); }
+    .start-hint { font-size: 11.5px; color: rgba(255, 255, 255, 0.72); line-height: 1.5; }
 
-    .start-hint {
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.7);
-      text-align: center;
-      line-height: 1.5;
+    /* Export Progress Pill inside Stage (Not captured in video) */
+    #export-overlay {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 35;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(12, 8, 22, 0.92);
+      border: 1.5px solid #ff2e63;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      font-family: "Sora", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #export-overlay.show { display: inline-flex; }
+    .rec-dot {
+      width: 9px; height: 9px; border-radius: 50%; background: #ff2e63;
+      animation: pulseRec 0.9s infinite alternate;
+    }
+    @keyframes pulseRec { from { opacity: 0.35; transform: scale(0.8); } to { opacity: 1; transform: scale(1.15); } }
+    #btn-cancel-export {
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    /* Minimal External Control Bar (Hideable for Screen Recording) */
+    /* Right Side: Voice & Export Studio Panel */
+    #studio-panel {
+      width: 400px;
+      max-width: 100%;
+      height: min(calc(100vh - 86px), 760px);
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    body.clean-mode #studio-panel { display: none !important; }
+
+    .st-head {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(255, 46, 99, 0.1), transparent);
+    }
+    .st-head h2 {
+      font-family: "Sora", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .st-head small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
+    #btn-close-studio {
+      display: none;
+      width: 30px; height: 30px; border-radius: 50%;
+      border: 1px solid var(--line); background: transparent; color: #fff; cursor: pointer; font-weight: 700;
+    }
+
+    .st-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 10px 14px 0;
+    }
+    .st-tab {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 11px;
+      font-family: "Sora", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .st-tab.active {
+      background: linear-gradient(135deg, rgba(255, 46, 99, 0.25), rgba(255, 107, 157, 0.14));
+      border-color: rgba(255, 92, 138, 0.65);
+      color: #fff;
+    }
+
+    .st-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 92, 138, 0.35) transparent;
+    }
+
+    .st-box {
+      padding: 11px 12px;
+      border-radius: 15px;
+      background: var(--card);
+      border: 1px solid var(--line);
+    }
+    .st-box-title {
+      font-family: "Sora", sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #ff8fb1;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Auto-Adjust Toggle Pills */
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .tog-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+      cursor: pointer;
+    }
+    .tog-chip input { accent-color: var(--pink); width: 14px; height: 14px; cursor: pointer; }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .slider-row span:first-child { width: 78px; flex-shrink: 0; font-weight: 600; color: #fff; }
+    .slider-row input[type="range"] { flex: 1; accent-color: var(--pink); cursor: pointer; }
+    .slider-row b { width: 38px; text-align: right; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: #ffd6e6; }
+
+    /* Line-by-Line Cue Cards */
+    .cue-list { display: flex; flex-direction: column; gap: 7px; }
+    .cue-card {
+      padding: 9px 10px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid var(--line);
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .cue-card.has-audio {
+      border-color: rgba(46, 229, 157, 0.42);
+      background: rgba(46, 229, 157, 0.055);
+    }
+    .cue-card.is-rec {
+      border-color: #ff2e63;
+      background: rgba(255, 46, 99, 0.14);
+    }
+    .cue-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .cue-role {
+      font-family: "Sora", sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .cue-role.erbi { background: rgba(255, 46, 99, 0.24); color: #ff8fb1; }
+    .cue-role.narrator { background: rgba(76, 201, 240, 0.2); color: #8be2ff; }
+    .cue-time {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .cue-text {
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: rgba(255, 255, 255, 0.92);
+      margin-bottom: 7px;
+    }
+    .cue-acts {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .mini-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-btn:hover { border-color: var(--neon); }
+    .mini-btn.rec-active { background: #ff2e63; border-color: #ff2e63; }
+    .mini-btn.ok { border-color: rgba(46, 229, 157, 0.5); color: var(--mint); }
+    .mini-btn.del { color: #ff8fa3; }
+    .cue-meta {
+      margin-left: auto;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 9.5px;
+      color: var(--mint);
+    }
+
+    /* Full Track Upload Zone */
+    .upload-drop {
+      border: 1.5px dashed rgba(255, 92, 138, 0.5);
+      border-radius: 14px;
+      padding: 18px 14px;
+      text-align: center;
+      background: rgba(255, 46, 99, 0.06);
+      cursor: pointer;
+    }
+    .upload-drop:hover { background: rgba(255, 46, 99, 0.11); }
+    .upload-drop b { display: block; font-family: "Sora", sans-serif; font-size: 13px; margin-bottom: 4px; }
+    .upload-drop small { display: block; font-size: 11px; color: var(--muted); }
+
+    .st-foot {
+      padding: 12px 14px;
+      border-top: 1px solid var(--line);
+      background: rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .export-btn {
+      width: 100%;
+      border: 0;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #ff2e63, #d90b42);
+      color: #fff;
+      font-family: "Sora", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 46, 99, 0.4);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .export-btn:hover { transform: translateY(-1px); }
+    .export-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+    .export-status {
+      font-size: 10.5px;
+      text-align: center;
+      color: var(--muted);
+      min-height: 15px;
+    }
+
+    /* Bottom Playback Bar */
     #controls {
       position: fixed;
-      bottom: 14px;
+      bottom: 10px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 60;
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
+      gap: 7px;
+      padding: 7px 11px;
       border-radius: 999px;
-      background: rgba(14, 10, 22, 0.86);
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 11, 24, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       backdrop-filter: blur(12px);
-      font-size: 12px;
+      max-width: calc(100vw - 16px);
     }
-
     body.clean-mode #controls { opacity: 0; pointer-events: none; }
 
     .ctrl-btn {
@@ -582,175 +425,224 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
+      white-space: nowrap;
     }
-
     .ctrl-btn:hover { border-color: var(--neon); }
+    .ctrl-btn.pri { background: linear-gradient(135deg, #ff2e63, #d90b42); border-color: transparent; }
 
     #time-readout {
       font-family: "JetBrains Mono", monospace;
       font-size: 11px;
       color: #ffd6e6;
-      min-width: 78px;
+      min-width: 74px;
       text-align: center;
     }
-
     #prog-track {
-      width: 90px;
+      width: 92px;
       height: 5px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.15);
       overflow: hidden;
       cursor: pointer;
     }
-
     #prog-fill {
       height: 100%;
       width: 0%;
       background: linear-gradient(90deg, #ff2e63, #ffd166);
     }
+
+    #btn-open-studio { display: none; }
+
+    /* Mobile / Narrow Screen Drawer Mode */
+    @media (max-width: 920px) {
+      #btn-open-studio { display: inline-flex; }
+      #btn-close-studio { display: grid; place-items: center; }
+      #studio-panel {
+        position: fixed;
+        inset: 10px 10px 62px 10px;
+        width: auto;
+        height: auto;
+        z-index: 55;
+        transform: translateY(110%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #studio-panel.mobile-open { transform: translateY(0); }
+      #prog-track { width: 58px; }
+      #time-readout { display: none; }
+    }
   </style>
 </head>
 <body>
 
-  <div id="stage">
-    <canvas id="gl-canvas"></canvas>
-    <div class="cinema-vignette"></div>
-    <div id="flash-layer"></div>
+  <div id="workspace">
+    <!-- 9:16 3D Reel Stage -->
+    <div id="stage">
+      <canvas id="gl-canvas"></canvas>
+      <canvas id="hud-canvas" width="720" height="1280"></canvas>
 
-    <div id="hud">
-      <!-- Scene 1 & 2 Pill -->
-      <div class="ny-badge" id="ny-badge">✨ NEW YEAR HOUSE PARTY ✨</div>
-
-      <!-- Scene 3: Expense Chaos -->
-      <div class="chaos-layer" id="chaos-layer">
-        <div class="chaos-title">
-          <span>Party Over</span>
-          <h2>Who paid for what?! 🤯</h2>
-        </div>
-
-        <div class="chaos-bubble cb-1" id="cb-1">
-          <span class="ic">🍕</span>
-          <div class="meta"><b>Food &amp; Snacks</b><small>₹2,400 · Aarav</small></div>
-        </div>
-        <div class="chaos-bubble cb-2" id="cb-2">
-          <span class="ic">🎈</span>
-          <div class="meta"><b>Decor &amp; Lights</b><small>₹1,600 · Riya</small></div>
-        </div>
-        <div class="chaos-bubble cb-3" id="cb-3">
-          <span class="ic">🏠</span>
-          <div class="meta"><b>Venue Booking</b><small>₹6,000 · Kabir</small></div>
-        </div>
-        <div class="chaos-bubble cb-4" id="cb-4">
-          <span class="ic">🧮</span>
-          <div class="meta"><b>Wait… ₹10,000 ÷ 4?</b><small>Total Hisab Chaos!</small></div>
-        </div>
+      <div id="export-overlay">
+        <span class="rec-dot"></span>
+        <span id="export-overlay-txt">Rendering HD Reel 0%</span>
+        <button id="btn-cancel-export" type="button">Cancel</button>
       </div>
 
-      <!-- Comedic Beat Pop -->
-      <div id="idea-pop">✨ Hold on… Erbi’s got this!</div>
-
-      <!-- Scene 4: Erbium Solution UI -->
-      <div id="erbium-ui-wrap">
-        <div class="erb-phone-card" id="erb-phone-card">
-          <div class="ui-scan-line" id="ui-scan-line"></div>
-          <div class="ui-head">
-            <div class="ui-brand">
-              <div class="ui-mini-er">Er</div>
-              <div class="ui-brand-txt">
-                <b>New Year Party</b>
-                <small>4 Friends · Auto-Split</small>
-              </div>
-            </div>
-            <div class="ui-total-pill">
-              <small>Total Spend</small>
-              <strong>₹10,000</strong>
-            </div>
-          </div>
-
-          <div class="ui-section-label">Shared Expenses</div>
-          <div class="ui-list">
-            <div class="ui-row" id="ui-r1">
-              <div class="ui-row-l"><span>🍕</span><div><b>Food &amp; Snacks</b><small>Paid by Aarav</small></div></div>
-              <span class="ui-amt">₹2,400</span>
-            </div>
-            <div class="ui-row" id="ui-r2">
-              <div class="ui-row-l"><span>🎈</span><div><b>Decor &amp; Lights</b><small>Paid by Riya</small></div></div>
-              <span class="ui-amt">₹1,600</span>
-            </div>
-            <div class="ui-row" id="ui-r3">
-              <div class="ui-row-l"><span>🏠</span><div><b>Venue Booking</b><small>Paid by Kabir</small></div></div>
-              <span class="ui-amt">₹6,000</span>
-            </div>
-          </div>
-
-          <div class="ui-settle-box" id="ui-settle-box">
-            <div class="ui-settle-head">
-              <span>✓ Instant Splits</span>
-              <em>₹2,500 / person</em>
-            </div>
-            <div class="settle-item"><span>Aarav → Kabir</span><strong>₹100</strong></div>
-            <div class="settle-item"><span>Riya → Kabir</span><strong>₹900</strong></div>
-            <div class="settle-item"><span>Meera → Kabir</span><strong>₹2,500</strong></div>
-            <div class="ui-upi-pill" id="ui-upi-pill">⚡ Settle All via UPI in 1 Tap</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Scene 5: Final Brand Reveal -->
-      <div id="brand-reveal">
-        <div class="reveal-top-headline" id="reveal-headline">
-          THE PARTY ENDS.<br /><span class="hl">THE HISAB BEGINS.</span>
-        </div>
-        <div class="reveal-bottom-lockup" id="reveal-lockup">
-          <div class="reveal-wordmark">ERBIUM</div>
-          <div class="reveal-tagline">Enjoy the party. Leave the splits to Erbium.</div>
-          <div class="reveal-url">erbium.info</div>
-        </div>
+      <div id="start-gate">
+        <button id="play-start-btn" type="button">▶ PLAY 3D REEL (WITH SOUND)</button>
+        <div class="start-hint">9:16 Vertical · 24s Commercial<br />Upload/Record Voice in Studio &amp; Download HD Video in 1 Click</div>
       </div>
     </div>
 
-    <!-- Start Gate -->
-    <div id="start-gate">
-      <button id="play-start-btn" type="button">▶ PLAY 3D REEL (WITH SOUND)</button>
-      <div class="start-hint">9:16 Vertical · 24s Commercial<br />Press <b>H</b> anytime to hide controls for clean recording</div>
-    </div>
+    <!-- Voice + Auto-Adjust + Video Export Studio -->
+    <aside id="studio-panel" aria-label="Voice and Export Studio">
+      <div class="st-head">
+        <div>
+          <h2>🎙️ Voice &amp; Export Studio</h2>
+          <small>Auto-trim, auto-fit speed, music ducking &amp; HD download</small>
+        </div>
+        <button id="btn-close-studio" type="button" aria-label="Close Studio">✕</button>
+      </div>
+
+      <div class="st-tabs">
+        <button class="st-tab active" data-vtab="lines" type="button">🎭 Line-by-Line (10)</button>
+        <button class="st-tab" data-vtab="full" type="button">📁 Full Voice File</button>
+      </div>
+
+      <div class="st-body">
+        <!-- Smart Auto-Adjust Controls -->
+        <div class="st-box">
+          <div class="st-box-title">
+            <span>✨ Voice Auto-Adjust</span>
+            <span id="active-clips-badge" style="color:var(--mint);">0 clips ready</span>
+          </div>
+          <div class="toggle-grid">
+            <label class="tog-chip"><input type="checkbox" id="opt-trim" checked /> Auto-Trim Silence</label>
+            <label class="tog-chip"><input type="checkbox" id="opt-fit" checked /> Auto-Fit Timing</label>
+            <label class="tog-chip"><input type="checkbox" id="opt-boost" checked /> Studio Clarity Boost</label>
+            <label class="tog-chip"><input type="checkbox" id="opt-duck" checked /> Auto Music Duck</label>
+            <label class="tog-chip" style="grid-column:span 2;"><input type="checkbox" id="opt-erbi-pitch" checked /> ✨ Cute Erbi Mascot Pitch (+12% on Erbi lines)</label>
+          </div>
+
+          <div class="slider-row">
+            <span>Voice Vol</span>
+            <input type="range" id="rng-voice-vol" min="0" max="180" value="115" />
+            <b id="val-voice-vol">115%</b>
+          </div>
+          <div class="slider-row">
+            <span>Music Vol</span>
+            <input type="range" id="rng-music-vol" min="0" max="120" value="72" />
+            <b id="val-music-vol">72%</b>
+          </div>
+        </div>
+
+        <!-- TAB 1: Line-by-Line Mic Record / Upload -->
+        <div id="tab-lines">
+          <div class="cue-list" id="cue-list"></div>
+        </div>
+
+        <!-- TAB 2: Single Full Voice Track -->
+        <div id="tab-full" style="display:none;">
+          <div class="st-box">
+            <div class="st-box-title"><span>Upload Full 24s Voiceover</span></div>
+            <input type="file" id="full-voice-input" accept="audio/*,video/*" hidden />
+            <div class="upload-drop" id="full-voice-drop">
+              <b id="full-voice-name">📁 Click to Upload Voiceover (.mp3 / .wav / .m4a)</b>
+              <small id="full-voice-info">Auto-trims silence, boosts clarity &amp; auto-ducks music while you speak</small>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:9px;">
+              <button class="mini-btn" id="btn-rec-full" type="button" style="flex:1;padding:7px;">🎙️ Record Full 24s Live</button>
+              <button class="mini-btn del" id="btn-clear-full" type="button" style="padding:7px 11px;">✕ Clear</button>
+            </div>
+            <div class="slider-row" style="margin-top:11px;">
+              <span>Start Shift</span>
+              <input type="range" id="rng-full-offset" min="-20" max="20" value="0" />
+              <b id="val-full-offset">0.0s</b>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="st-foot">
+        <button class="export-btn" id="btn-export-video" type="button">⬇ Download 9:16 HD Video (With Voice &amp; Music)</button>
+        <div class="export-status" id="export-status">Ready · Renders exact 24.0s vertical reel at 720×1280</div>
+      </div>
+    </aside>
   </div>
 
-  <!-- External Preview Controls -->
+  <!-- Bottom Playback Controls -->
   <div id="controls">
     <button class="ctrl-btn" id="btn-replay" type="button">↺ Replay</button>
-    <button class="ctrl-btn" id="btn-pause" type="button">⏸ Pause</button>
+    <button class="ctrl-btn" id="btn-pause" type="button">▶ Play</button>
     <button class="ctrl-btn" id="btn-mute" type="button">🔊 Sound</button>
     <div id="prog-track" title="Click to seek"><div id="prog-fill"></div></div>
     <span id="time-readout">00.0 / 24.0s</span>
-    <button class="ctrl-btn" id="btn-clean" type="button" title="Hide UI (Press H to restore)">🎬 Clean</button>
+    <button class="ctrl-btn pri" id="btn-open-studio" type="button">🎙️ Studio</button>
+    <button class="ctrl-btn" id="btn-quick-dl" type="button" title="Download HD Video">⬇ Video</button>
+    <button class="ctrl-btn" id="btn-clean" type="button" title="Hide UI (Press H)">🎬 Clean</button>
   </div>
+
+  <input type="file" id="line-file-input" accept="audio/*,video/*" hidden />
 
 <script>
 (() => {
   const DURATION = 24.0;
+  const HUD_W = 720, HUD_H = 1280;
+
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const invLerp = (a, b, v) => clamp((v - a) / (b - a));
   const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
   const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const easeOutBack = t => {
-    const c1 = 1.70158, c3 = c1 + 1;
-    const x = clamp(t);
+    const c1 = 1.70158, c3 = c1 + 1, x = clamp(t);
     return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
   };
 
   /* =========================================================
-     1. PROCEDURAL NEW YEAR PARTY SOUNDTRACK & SFX (WEB AUDIO)
+     1. SCRIPT CUES (EXACT 24s TIMING — ERBI + OTHER PERSON)
      ========================================================= */
-  class SoundEngine {
+  const VOICE_CUES = [
+    { id: "c1", role: "narrator", label: "Other Person", start: 0.0,  end: 2.35, text: "Naya saal, lights, aur friends ke saath crazy house party!" },
+    { id: "c2", role: "erbi",     label: "Erbi",         start: 2.45, end: 4.35, text: "Woohoo! Party mein main bhi aa gaya!" },
+    { id: "c3", role: "narrator", label: "Other Person", start: 4.5,  end: 7.0,  text: "Music full loud hai aur vibe ekdum peak par!" },
+    { id: "c4", role: "erbi",     label: "Erbi",         start: 7.05, end: 9.05, text: "Haha, come on guys, let's dance!" },
+    { id: "c5", role: "narrator", label: "Other Person", start: 9.25, end: 12.05,text: "Arre party khatam… food ₹2,400, decor ₹1,600, venue ₹6,000 — hisab kaun karega?!" },
+    { id: "c6", role: "erbi",     label: "Erbi",         start: 12.6, end: 14.15,text: "Ruko ruko… Erbi hai na!" },
+    { id: "c7", role: "erbi",     label: "Erbi",         start: 14.3, end: 17.0, text: "Bas saare bills Erbium par daalo — auto-split turant ready!" },
+    { id: "c8", role: "erbi",     label: "Erbi",         start: 17.1, end: 19.35,text: "Kisko kitna dena hai clear, aur ek tap mein UPI settle!" },
+    { id: "c9", role: "narrator", label: "Other Person", start: 19.8, end: 21.65,text: "The party ends. The hisab begins." },
+    { id: "c10",role: "narrator", label: "Other Person", start: 21.8, end: 23.85,text: "Enjoy the party. Leave the splits to Erbium." }
+  ];
+
+  /* =========================================================
+     2. UNIFIED AUDIO ENGINE (PARTY MUSIC + VOICE AUTO-ADJUST + EXPORT BUS)
+     ========================================================= */
+  class AudioStudio {
     constructor() {
       this.ctx = null;
       this.master = null;
+      this.musicBus = null;
+      this.voiceBus = null;
+      this.voiceAnalyser = null;
+      this.voiceTimeData = null;
+      this.mediaDest = null;
       this.muted = false;
+
+      this.musicVol = 0.72;
+      this.voiceVol = 1.15;
+      this.voiceMode = "lines"; // "lines" | "full"
+      this.opts = { trim: true, fit: true, boost: true, duck: true, erbiPitch: true };
+
+      this.rawLineBuffers = {};       // cueId -> raw AudioBuffer
+      this.processedLineBuffers = {}; // cueId -> processed { buffer, rate }
+      this.rawFullBuffer = null;
+      this.processedFullBuffer = null;
+      this.fullOffset = 0;
+
+      this.activeSources = [];
       this.lastBeat = -1;
       this.fired = new Set();
     }
+
     init() {
       if (this.ctx) {
         if (this.ctx.state === "suspended") this.ctx.resume();
@@ -759,20 +651,269 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       this.ctx = new AC();
+
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.72;
+      this.master.gain.value = 1.0;
+
+      // Speakers + Video Recorder Export Stream
+      this.mediaDest = this.ctx.createMediaStreamDestination();
       this.master.connect(this.ctx.destination);
+      this.master.connect(this.mediaDest);
+
+      // Music Bus (with smooth Auto-Ducking)
+      this.musicBus = this.ctx.createGain();
+      this.musicBus.gain.value = this.musicVol;
+      this.musicBus.connect(this.master);
+
+      // Studio Voice Chain: High-pass -> Clarity EQ -> Compressor -> Gain -> Analyser
+      this.hp = this.ctx.createBiquadFilter();
+      this.hp.type = "highpass";
+      this.hp.frequency.value = 85;
+
+      this.eq = this.ctx.createBiquadFilter();
+      this.eq.type = "peaking";
+      this.eq.frequency.value = 3100;
+      this.eq.Q.value = 1.1;
+      this.eq.gain.value = 4.2;
+
+      this.comp = this.ctx.createDynamicsCompressor();
+      this.comp.threshold.value = -18;
+      this.comp.knee.value = 16;
+      this.comp.ratio.value = 4.5;
+      this.comp.attack.value = 0.005;
+      this.comp.release.value = 0.14;
+
+      this.voiceBus = this.ctx.createGain();
+      this.voiceBus.gain.value = this.voiceVol;
+
+      this.voiceAnalyser = this.ctx.createAnalyser();
+      this.voiceAnalyser.fftSize = 256;
+      this.voiceTimeData = new Uint8Array(this.voiceAnalyser.fftSize);
+
+      this.hp.connect(this.eq);
+      this.eq.connect(this.comp);
+      this.comp.connect(this.voiceBus);
+      this.voiceBus.connect(this.voiceAnalyser);
+      this.voiceAnalyser.connect(this.master);
+
+      this.applyClarityToggle();
     }
+
+    applyClarityToggle() {
+      if (!this.ctx) return;
+      this.eq.gain.value = this.opts.boost ? 4.2 : 0;
+      this.hp.frequency.value = this.opts.boost ? 85 : 20;
+      this.comp.ratio.value = this.opts.boost ? 4.5 : 1.0;
+    }
+
+    setMuted(m) {
+      this.muted = m;
+      if (this.master) this.master.gain.value = m ? 0 : 1.0;
+    }
+
+    setMusicVol(v) {
+      this.musicVol = v;
+      if (this.musicBus && this.ctx) this.musicBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
+    }
+
+    setVoiceVol(v) {
+      this.voiceVol = v;
+      if (this.voiceBus && this.ctx) this.voiceBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
+    }
+
+    getExportAudioStream() {
+      this.init();
+      return this.mediaDest ? this.mediaDest.stream : null;
+    }
+
+    /* Auto-Trim Silence & Auto-Normalize PCM AudioBuffer */
+    processBuffer(rawBuf) {
+      if (!rawBuf || !this.ctx) return rawBuf;
+      const sr = rawBuf.sampleRate;
+      const chCount = rawBuf.numberOfChannels;
+      const len = rawBuf.length;
+
+      let startIdx = 0;
+      let endIdx = len - 1;
+
+      if (this.opts.trim) {
+        const thresh = 0.016;
+        outerStart:
+        for (let i = 0; i < len; i += 4) {
+          for (let c = 0; c < chCount; c++) {
+            if (Math.abs(rawBuf.getChannelData(c)[i]) > thresh) {
+              startIdx = Math.max(0, i - Math.floor(sr * 0.025));
+              break outerStart;
+            }
+          }
+        }
+        outerEnd:
+        for (let i = len - 1; i >= startIdx; i -= 4) {
+          for (let c = 0; c < chCount; c++) {
+            if (Math.abs(rawBuf.getChannelData(c)[i]) > thresh) {
+              endIdx = Math.min(len - 1, i + Math.floor(sr * 0.045));
+              break outerEnd;
+            }
+          }
+        }
+      }
+
+      const outLen = Math.max(1, endIdx - startIdx + 1);
+      const outBuf = this.ctx.createBuffer(chCount, outLen, sr);
+
+      let peak = 0;
+      for (let c = 0; c < chCount; c++) {
+        const src = rawBuf.getChannelData(c);
+        const dst = outBuf.getChannelData(c);
+        for (let i = 0; i < outLen; i++) {
+          const val = src[startIdx + i];
+          dst[i] = val;
+          const a = Math.abs(val);
+          if (a > peak) peak = a;
+        }
+      }
+
+      if (this.opts.boost && peak > 0.005) {
+        const gain = Math.min(4.5, 0.92 / peak);
+        for (let c = 0; c < chCount; c++) {
+          const dst = outBuf.getChannelData(c);
+          for (let i = 0; i < outLen; i++) dst[i] = clamp(dst[i] * gain, -0.99, 0.99);
+        }
+      }
+      return outBuf;
+    }
+
+    reprocessAll() {
+      if (!this.ctx) return;
+      this.applyClarityToggle();
+      for (const cue of VOICE_CUES) {
+        const raw = this.rawLineBuffers[cue.id];
+        if (!raw) { delete this.processedLineBuffers[cue.id]; continue; }
+        const buf = this.processBuffer(raw);
+        let rate = (this.opts.erbiPitch && cue.role === "erbi") ? 1.12 : 1.0;
+        const slotDur = Math.max(0.4, cue.end - cue.start);
+        if (this.opts.fit && (buf.duration / rate) > slotDur) {
+          rate = clamp(buf.duration / slotDur, 0.9, 1.38);
+        }
+        this.processedLineBuffers[cue.id] = { buffer: buf, rate, finalDur: buf.duration / rate };
+      }
+      if (this.rawFullBuffer) {
+        const buf = this.processBuffer(this.rawFullBuffer);
+        let rate = 1.0;
+        if (this.opts.fit && buf.duration > DURATION + 0.3) {
+          rate = clamp(buf.duration / DURATION, 0.85, 1.35);
+        }
+        this.processedFullBuffer = { buffer: buf, rate, finalDur: buf.duration / rate };
+      } else {
+        this.processedFullBuffer = null;
+      }
+    }
+
+    async decodeBlobOrFile(blob) {
+      this.init();
+      const arr = await blob.arrayBuffer();
+      return await this.ctx.decodeAudioData(arr);
+    }
+
+    stopVoices() {
+      this.activeSources.forEach(s => { try { s.stop(); } catch {} });
+      this.activeSources = [];
+    }
+
+    previewLine(cueId) {
+      this.init();
+      this.stopVoices();
+      const item = this.processedLineBuffers[cueId];
+      if (!item) return;
+      const src = this.ctx.createBufferSource();
+      src.buffer = item.buffer;
+      src.playbackRate.value = item.rate;
+      src.connect(this.hp);
+      src.start();
+      this.activeSources.push(src);
+    }
+
+    scheduleVoicesFrom(timelineSec) {
+      if (!this.ctx) return;
+      this.stopVoices();
+      const now = this.ctx.currentTime;
+
+      if (this.voiceMode === "full") {
+        const item = this.processedFullBuffer;
+        if (!item) return;
+        const clipStart = this.fullOffset;
+        const rel = clipStart - timelineSec;
+        const src = this.ctx.createBufferSource();
+        src.buffer = item.buffer;
+        src.playbackRate.value = item.rate;
+        src.connect(this.hp);
+        if (rel >= 0) {
+          src.start(now + rel, 0);
+          this.activeSources.push(src);
+        } else {
+          const offsetInBuf = (-rel) * item.rate;
+          if (offsetInBuf < item.buffer.duration - 0.05) {
+            src.start(now, offsetInBuf);
+            this.activeSources.push(src);
+          }
+        }
+        return;
+      }
+
+      // Line-by-Line Scheduled Clips
+      for (const cue of VOICE_CUES) {
+        const item = this.processedLineBuffers[cue.id];
+        if (!item) continue;
+        const rel = cue.start - timelineSec;
+        const src = this.ctx.createBufferSource();
+        src.buffer = item.buffer;
+        src.playbackRate.value = item.rate;
+        src.connect(this.hp);
+        if (rel >= 0) {
+          src.start(now + rel, 0);
+          this.activeSources.push(src);
+        } else {
+          const offsetInBuf = (-rel) * item.rate;
+          if (offsetInBuf < item.buffer.duration - 0.05) {
+            src.start(now, offsetInBuf);
+            this.activeSources.push(src);
+          }
+        }
+      }
+    }
+
+    isVoiceSpeakingNow(t) {
+      if (!this.ctx) return false;
+      // Live RMS check on Voice Bus Analyser
+      if (this.voiceAnalyser && this.voiceTimeData) {
+        this.voiceAnalyser.getByteTimeDomainData(this.voiceTimeData);
+        let sum = 0;
+        for (let i = 0; i < this.voiceTimeData.length; i++) {
+          const n = (this.voiceTimeData[i] - 128) / 128;
+          sum += n * n;
+        }
+        const rms = Math.sqrt(sum / this.voiceTimeData.length);
+        if (rms > 0.015) return true;
+      }
+      // Also pre-duck slightly ahead of scheduled line cues
+      if (this.voiceMode === "lines") {
+        for (const cue of VOICE_CUES) {
+          const item = this.processedLineBuffers[cue.id];
+          if (item && t >= cue.start - 0.08 && t <= cue.start + item.finalDur + 0.08) return true;
+        }
+      }
+      return false;
+    }
+
     reset() {
       this.lastBeat = -1;
       this.fired.clear();
+      this.stopVoices();
     }
-    setMuted(m) {
-      this.muted = m;
-      if (this.master) this.master.gain.value = m ? 0 : 0.72;
-    }
+
+    /* Procedural Party Music + SFX Routed through musicBus */
     kick(vol = 0.65, pitch = 135) {
-      if (!this.ctx || this.muted) return;
+      if (!this.ctx) return;
       const now = this.ctx.currentTime;
       const o = this.ctx.createOscillator(), g = this.ctx.createGain();
       o.type = "sine";
@@ -780,11 +921,11 @@
       o.frequency.exponentialRampToValueAtTime(38, now + 0.14);
       g.gain.setValueAtTime(vol, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-      o.connect(g); g.connect(this.master);
+      o.connect(g); g.connect(this.musicBus);
       o.start(now); o.stop(now + 0.26);
     }
     hat(vol = 0.12) {
-      if (!this.ctx || this.muted) return;
+      if (!this.ctx) return;
       const now = this.ctx.currentTime;
       const len = Math.floor(this.ctx.sampleRate * 0.05);
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -797,11 +938,11 @@
       const g = this.ctx.createGain();
       g.gain.setValueAtTime(vol, now);
       g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      src.connect(hp); hp.connect(g); g.connect(this.master);
+      src.connect(hp); hp.connect(g); g.connect(this.musicBus);
       src.start(now);
     }
-    synthNote(freq, dur = 0.22, type = "triangle", vol = 0.16) {
-      if (!this.ctx || this.muted) return;
+    synthNote(freq, dur = 0.22, type = "triangle", vol = 0.15) {
+      if (!this.ctx) return;
       const now = this.ctx.currentTime;
       const o = this.ctx.createOscillator(), g = this.ctx.createGain();
       o.type = type;
@@ -809,17 +950,17 @@
       g.gain.setValueAtTime(0.001, now);
       g.gain.linearRampToValueAtTime(vol, now + 0.015);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      o.connect(g); g.connect(this.master);
+      o.connect(g); g.connect(this.musicBus);
       o.start(now); o.stop(now + dur + 0.02);
     }
-    chord(freqs, dur = 0.9, vol = 0.11, type = "sawtooth") {
-      if (!this.ctx || this.muted) return;
+    chord(freqs, dur = 0.9, vol = 0.1, type = "sawtooth") {
+      if (!this.ctx) return;
       const now = this.ctx.currentTime;
       const lp = this.ctx.createBiquadFilter();
       lp.type = "lowpass";
       lp.frequency.setValueAtTime(2400, now);
       lp.frequency.exponentialRampToValueAtTime(600, now + dur);
-      lp.connect(this.master);
+      lp.connect(this.musicBus);
       freqs.forEach(f => {
         const o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = type;
@@ -832,7 +973,7 @@
       });
     }
     whoosh(dur = 0.45, up = true) {
-      if (!this.ctx || this.muted) return;
+      if (!this.ctx) return;
       const now = this.ctx.currentTime;
       const len = Math.floor(this.ctx.sampleRate * dur);
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -846,14 +987,14 @@
       bp.frequency.exponentialRampToValueAtTime(up ? 2600 : 220, now + dur);
       const g = this.ctx.createGain();
       g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.22, now + dur * 0.45);
+      g.gain.linearRampToValueAtTime(0.2, now + dur * 0.45);
       g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      src.connect(bp); bp.connect(g); g.connect(this.master);
+      src.connect(bp); bp.connect(g); g.connect(this.musicBus);
       src.start(now);
     }
     ding(f1 = 1046.5, f2 = 1567.98) {
-      this.synthNote(f1, 0.25, "sine", 0.22);
-      setTimeout(() => this.synthNote(f2, 0.42, "sine", 0.22), 85);
+      this.synthNote(f1, 0.25, "sine", 0.2);
+      setTimeout(() => this.synthNote(f2, 0.4, "sine", 0.2), 85);
     }
     once(id, t, targetT, fn) {
       if (t >= targetT && !this.fired.has(id)) {
@@ -861,76 +1002,79 @@
         fn();
       }
     }
+
     update(t) {
-      if (!this.ctx || this.muted) return;
-      const bpm = 124;
-      const stepDur = 60 / bpm / 2; // eighth notes (~0.242s)
+      if (!this.ctx) return;
+      // Smooth Auto-Ducking
+      const speaking = this.opts.duck && this.isVoiceSpeakingNow(t);
+      const targetMusicGain = speaking ? this.musicVol * 0.22 : this.musicVol;
+      this.musicBus.gain.setTargetAtTime(targetMusicGain, this.ctx.currentTime, 0.08);
+
+      const stepDur = 60 / 124 / 2;
       const step = Math.floor(t / stepDur);
 
       if (step !== this.lastBeat) {
         this.lastBeat = step;
-        // Scenes 1 & 2: Upbeat New Year Party Groove (0.0s - 9.2s)
         if (t < 9.15) {
           const bass = [110, 110, 130.81, 146.83, 98, 98, 123.47, 130.81];
           const arp = [440, 523.25, 659.25, 783.99, 659.25, 523.25, 587.33, 659.25];
-          if (step % 2 === 0) this.kick(t < 4.5 ? 0.48 : 0.68, 140);
+          if (step % 2 === 0) this.kick(t < 4.5 ? 0.48 : 0.65, 140);
           if (step % 2 === 1) this.hat(0.11);
-          this.synthNote(bass[step % bass.length], 0.2, "sawtooth", 0.08);
-          if (t > 1.8) this.synthNote(arp[step % arp.length], 0.16, "triangle", 0.1);
-          if (step % 8 === 0) this.chord([220, 261.63, 329.63, 392], 0.75, 0.075);
-        }
-        // Scene 3: Quirky Confusion Plucks (9.4s - 12.2s)
-        else if (t >= 9.4 && t < 12.2) {
+          this.synthNote(bass[step % bass.length], 0.2, "sawtooth", 0.075);
+          if (t > 1.8) this.synthNote(arp[step % arp.length], 0.16, "triangle", 0.095);
+          if (step % 8 === 0) this.chord([220, 261.63, 329.63, 392], 0.75, 0.07);
+        } else if (t >= 9.4 && t < 12.2) {
           const quirk = [311.13, 293.66, 369.99, 277.18];
-          if (step % 2 === 0) this.synthNote(quirk[step % quirk.length], 0.13, "sine", 0.11);
-        }
-        // Scene 4: Sleek Modern Fintech Pulse (14.4s - 19.3s)
-        else if (t >= 14.4 && t < 19.3) {
+          if (step % 2 === 0) this.synthNote(quirk[step % quirk.length], 0.13, "sine", 0.1);
+        } else if (t >= 14.4 && t < 19.3) {
           const cleanArp = [523.25, 659.25, 783.99, 1046.5];
           if (step % 2 === 0) this.kick(0.42, 115);
           if (step % 2 === 1) this.hat(0.08);
-          this.synthNote(cleanArp[step % cleanArp.length], 0.18, "triangle", 0.09);
-        }
-        // Scene 5: Triumphant Outro Beat (19.6s - 23.6s)
-        else if (t >= 19.6 && t < 23.5) {
+          this.synthNote(cleanArp[step % cleanArp.length], 0.18, "triangle", 0.085);
+        } else if (t >= 19.6 && t < 23.5) {
           if (step % 2 === 0) this.kick(0.65, 145);
-          if (step % 2 === 1) this.hat(0.13);
+          if (step % 2 === 1) this.hat(0.12);
         }
       }
 
-      // Key Story SFX Cues
       this.once("erbi-enter", t, 2.1, () => { this.whoosh(0.4, true); this.ding(783.99, 1046.5); });
-      this.once("party-drop", t, 4.5, () => { this.kick(0.85, 165); this.chord([261.63, 329.63, 392, 523.25], 1.1, 0.12); });
-      this.once("chaos-stop", t, 9.2, () => { this.whoosh(0.5, false); this.synthNote(180, 0.35, "sawtooth", 0.14); });
+      this.once("party-drop", t, 4.5, () => { this.kick(0.82, 165); this.chord([261.63, 329.63, 392, 523.25], 1.1, 0.11); });
+      this.once("chaos-stop", t, 9.2, () => { this.whoosh(0.48, false); this.synthNote(180, 0.35, "sawtooth", 0.13); });
       this.once("erbi-idea", t, 12.6, () => { this.ding(1174.66, 1760); });
-      this.once("sol-whoosh", t, 14.2, () => { this.whoosh(0.42, true); this.chord([261.63, 329.63, 392, 523.25], 0.9, 0.1); });
-      this.once("ui-r1", t, 15.0, () => this.synthNote(659.25, 0.1, "sine", 0.13));
-      this.once("ui-r2", t, 15.5, () => this.synthNote(783.99, 0.1, "sine", 0.13));
-      this.once("ui-r3", t, 16.0, () => this.synthNote(880, 0.1, "sine", 0.13));
-      this.once("ui-solved", t, 17.0, () => { this.ding(1046.5, 1318.5); this.chord([523.25, 659.25, 783.99, 1046.5], 1.0, 0.1); });
+      this.once("sol-whoosh", t, 14.2, () => { this.whoosh(0.42, true); this.chord([261.63, 329.63, 392, 523.25], 0.9, 0.095); });
+      this.once("ui-r1", t, 15.0, () => this.synthNote(659.25, 0.1, "sine", 0.12));
+      this.once("ui-r2", t, 15.5, () => this.synthNote(783.99, 0.1, "sine", 0.12));
+      this.once("ui-r3", t, 16.0, () => this.synthNote(880, 0.1, "sine", 0.12));
+      this.once("ui-solved", t, 17.0, () => { this.ding(1046.5, 1318.5); this.chord([523.25, 659.25, 783.99, 1046.5], 1.0, 0.095); });
       this.once("reveal-boom", t, 19.55, () => {
-        this.kick(0.95, 155);
-        this.whoosh(0.55, true);
-        this.chord([261.63, 329.63, 392, 523.25, 659.25], 1.8, 0.13);
+        this.kick(0.9, 155); this.whoosh(0.5, true);
+        this.chord([261.63, 329.63, 392, 523.25, 659.25], 1.8, 0.12);
       });
       this.once("final-hit", t, 21.8, () => {
-        this.kick(0.95, 140);
-        this.ding(1046.5, 2093);
-        this.chord([220, 261.63, 329.63, 440, 659.25], 2.2, 0.13);
+        this.kick(0.9, 140); this.ding(1046.5, 2093);
+        this.chord([220, 261.63, 329.63, 440, 659.25], 2.2, 0.12);
       });
     }
   }
 
-  const sfx = new SoundEngine();
+  const audio = new AudioStudio();
 
   /* =========================================================
-     2. THREE.JS 9:16 3D COMMERCIAL ENGINE
+     3. THREE.JS 3D SCENE (PRESERVE DRAWING BUFFER FOR HD EXPORT)
      ========================================================= */
-  const stage = document.getElementById("stage");
-  const canvas = document.getElementById("gl-canvas");
+  const glCanvas = document.getElementById("gl-canvas");
+  const hudCanvas = document.getElementById("hud-canvas");
+  const hctx = hudCanvas.getContext("2d");
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  const renderer = new THREE.WebGLRenderer({
+    canvas: glCanvas,
+    antialias: true,
+    alpha: false,
+    preserveDrawingBuffer: true,
+    powerPreference: "high-performance"
+  });
+  renderer.setPixelRatio(1);
+  renderer.setSize(HUD_W, HUD_H, false);
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.18;
@@ -939,22 +1083,11 @@
   scene.background = new THREE.Color(0x0b0614);
   scene.fog = new THREE.FogExp2(0x0b0614, 0.042);
 
-  const camera = new THREE.PerspectiveCamera(42, 9 / 16, 0.1, 100);
+  const camera = new THREE.PerspectiveCamera(42, HUD_W / HUD_H, 0.1, 100);
   camera.position.set(0, 1.8, 12);
 
-  function resize() {
-    const rect = stage.getBoundingClientRect();
-    renderer.setSize(rect.width, rect.height, false);
-    camera.aspect = rect.width / rect.height;
-    camera.updateProjectionMatrix();
-  }
-  resize();
-  window.addEventListener("resize", resize);
-
-  /* --- LIGHTING --- */
-  const ambientLight = new THREE.AmbientLight(0xffdce8, 0.65);
-  scene.add(ambientLight);
-
+  // Lighting
+  scene.add(new THREE.AmbientLight(0xffdce8, 0.65));
   const keyLight = new THREE.DirectionalLight(0xfff1e6, 1.35);
   keyLight.position.set(4, 7, 6);
   scene.add(keyLight);
@@ -971,20 +1104,15 @@
   cyanPartyLight.position.set(0, 2.5, -5.5);
   scene.add(cyanPartyLight);
 
-  /* --- ENVIRONMENT: NEW YEAR HOUSE PARTY --- */
-  // Glossy Reflective Party Floor
-  const floorGeo = new THREE.PlaneGeometry(36, 36);
-  const floorMat = new THREE.MeshStandardMaterial({
-    color: 0x120a1f,
-    roughness: 0.24,
-    metalness: 0.55
-  });
-  const floor = new THREE.Mesh(floorGeo, floorMat);
+  // Glossy Party Floor
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(36, 36),
+    new THREE.MeshStandardMaterial({ color: 0x120a1f, roughness: 0.24, metalness: 0.55 })
+  );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -1.75;
   scene.add(floor);
 
-  // Subtle Glowing Floor Ring under Hero Center
   const heroFloorRing = new THREE.Mesh(
     new THREE.RingGeometry(1.5, 1.62, 64),
     new THREE.MeshBasicMaterial({ color: 0xff4d88, side: THREE.DoubleSide, transparent: true, opacity: 0.38 })
@@ -993,7 +1121,7 @@
   heroFloorRing.position.y = -1.73;
   scene.add(heroFloorRing);
 
-  // Glowing Fairy String Lights Arching Across the Room
+  // Fairy String Lights
   const fairyLightsGroup = new THREE.Group();
   scene.add(fairyLightsGroup);
   const bulbColors = [0xffd166, 0xff5c8a, 0x4cc9f0, 0xfff0d4, 0xc77dff];
@@ -1003,44 +1131,42 @@
     const pts = [];
     for (let i = -10; i <= 10; i++) {
       const x = i * 0.65;
-      const sag = Math.cos((i / 10) * Math.PI * 0.5) * -0.9;
-      const y = 3.8 + row * 0.55 + sag;
+      const y = 3.8 + row * 0.55 + Math.cos((i / 10) * Math.PI * 0.5) * -0.9;
       pts.push(new THREE.Vector3(x, y, z));
       if (i % 2 === 0) {
-        const col = bulbColors[(Math.abs(i) + row) % bulbColors.length];
         const bulb = new THREE.Mesh(
           new THREE.SphereGeometry(0.11, 12, 12),
-          new THREE.MeshBasicMaterial({ color: col })
+          new THREE.MeshBasicMaterial({ color: bulbColors[(Math.abs(i) + row) % bulbColors.length] })
         );
         bulb.position.set(x, y - 0.12, z);
-        bulb.userData = { baseY: y - 0.12, phase: i * 0.6 + row, color: col };
+        bulb.userData = { phase: i * 0.6 + row };
         fairyLightsGroup.add(bulb);
         fairyBulbs.push(bulb);
       }
     }
-    const wireGeo = new THREE.BufferGeometry().setFromPoints(pts);
-    const wire = new THREE.Line(wireGeo, new THREE.LineBasicMaterial({ color: 0x3a294d, transparent: true, opacity: 0.55 }));
-    fairyLightsGroup.add(wire);
+    fairyLightsGroup.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(pts),
+      new THREE.LineBasicMaterial({ color: 0x3a294d, transparent: true, opacity: 0.55 })
+    ));
   }
 
-  // Glowing "HAPPY NEW YEAR" Neon Back Wall Sign (Texture Plane)
+  // Glowing "HAPPY NEW YEAR" Neon Back Wall Sign
   const signCanvas = document.createElement("canvas");
   signCanvas.width = 1024; signCanvas.height = 256;
   const sctx = signCanvas.getContext("2d");
-  sctx.clearRect(0, 0, 1024, 256);
-  sctx.textAlign = "center";
-  sctx.textBaseline = "middle";
-  sctx.font = "800 92px Sora, sans-serif";
-  sctx.shadowColor = "#ff2e63";
-  sctx.shadowBlur = 32;
-  sctx.fillStyle = "#ffe6f0";
-  sctx.fillText("HAPPY NEW YEAR", 512, 105);
-  sctx.font = "700 44px Sora, sans-serif";
-  sctx.shadowColor = "#ffd166";
-  sctx.shadowBlur = 22;
-  sctx.fillStyle = "#ffd166";
-  sctx.fillText("✦ PARTY NIGHT ✦", 512, 195);
+  const drawNeonSign = () => {
+    sctx.clearRect(0, 0, 1024, 256);
+    sctx.textAlign = "center"; sctx.textBaseline = "middle";
+    sctx.font = "800 92px Sora, sans-serif";
+    sctx.shadowColor = "#ff2e63"; sctx.shadowBlur = 32; sctx.fillStyle = "#ffe6f0";
+    sctx.fillText("HAPPY NEW YEAR", 512, 105);
+    sctx.font = "700 44px Sora, sans-serif";
+    sctx.shadowColor = "#ffd166"; sctx.shadowBlur = 22; sctx.fillStyle = "#ffd166";
+    sctx.fillText("✦ PARTY NIGHT ✦", 512, 195);
+    signTex.needsUpdate = true;
+  };
   const signTex = new THREE.CanvasTexture(signCanvas);
+  drawNeonSign();
   const neonSign = new THREE.Mesh(
     new THREE.PlaneGeometry(7.2, 1.8),
     new THREE.MeshBasicMaterial({ map: signTex, transparent: true, opacity: 0.92 })
@@ -1048,27 +1174,21 @@
   neonSign.position.set(0, 2.55, -8.5);
   scene.add(neonSign);
 
-  // Floating Glossy Party Balloons
+  // Floating Glossy Balloons
   const balloons = [];
   const balloonColors = [0xff2e63, 0xffd166, 0x72efdd, 0xb5179e, 0xff8fab];
   for (let i = 0; i < 16; i++) {
     const bg = new THREE.Group();
-    const mat = new THREE.MeshStandardMaterial({
-      color: balloonColors[i % balloonColors.length],
-      roughness: 0.18,
-      metalness: 0.25
-    });
-    const sphere = new THREE.Mesh(new THREE.SphereGeometry(0.46, 24, 20), mat);
+    const sphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.46, 22, 18),
+      new THREE.MeshStandardMaterial({ color: balloonColors[i % balloonColors.length], roughness: 0.18, metalness: 0.25 })
+    );
     sphere.scale.set(0.92, 1.12, 0.92);
     bg.add(sphere);
-
-    const strPts = [new THREE.Vector3(0, -0.5, 0), new THREE.Vector3(0.06, -1.6, 0)];
-    const str = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(strPts),
+    bg.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -0.5, 0), new THREE.Vector3(0.06, -1.6, 0)]),
       new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 })
-    );
-    bg.add(str);
-
+    ));
     const side = i % 2 === 0 ? -1 : 1;
     const x = side * (2.2 + (i % 4) * 1.15);
     const y = 1.6 + (i % 3) * 1.05;
@@ -1079,61 +1199,42 @@
     balloons.push(bg);
   }
 
-  // Stylized 3D Party Friends (Clean, Geometric, Zero Distortions, Expressive Poses)
+  // Stylized 3D Friends
   function createStylizedFriend(outfitHex, accentHex, x, z, rotY) {
     const g = new THREE.Group();
     g.position.set(x, -1.75, z);
     g.rotation.y = rotY;
-
     const bodyMat = new THREE.MeshStandardMaterial({ color: outfitHex, roughness: 0.38, metalness: 0.12 });
     const headMat = new THREE.MeshStandardMaterial({ color: 0xf4c7a1, roughness: 0.45 });
     const hairMat = new THREE.MeshStandardMaterial({ color: 0x1b1426, roughness: 0.65 });
     const accentMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.3, emissive: accentHex, emissiveIntensity: 0.25 });
 
-    // Torso
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 1.15, 24), bodyMat);
-    torso.position.y = 0.95;
-    g.add(torso);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 1.15, 22), bodyMat);
+    torso.position.y = 0.95; g.add(torso);
 
-    // Legs (clean rounded pillars)
-    const legGeo = new THREE.CylinderGeometry(0.11, 0.1, 0.55, 16);
+    const legGeo = new THREE.CylinderGeometry(0.11, 0.1, 0.55, 14);
     const legMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.6 });
     const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.16, 0.27, 0); g.add(legL);
     const legR = new THREE.Mesh(legGeo, legMat); legR.position.set(0.16, 0.27, 0); g.add(legR);
 
-    // Head group
-    const headGrp = new THREE.Group();
-    headGrp.position.y = 1.82;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.33, 24, 24), headMat);
-    headGrp.add(head);
-    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.345, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
-    hair.position.y = 0.04;
-    headGrp.add(hair);
-
-    // Cute Party Hat
-    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 18), accentMat);
-    hat.position.set(0.06, 0.42, 0);
-    hat.rotation.z = -0.18;
-    headGrp.add(hat);
+    const headGrp = new THREE.Group(); headGrp.position.y = 1.82;
+    headGrp.add(new THREE.Mesh(new THREE.SphereGeometry(0.33, 22, 22), headMat));
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.345, 22, 14, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+    hair.position.y = 0.04; headGrp.add(hair);
+    const hat = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.36, 16), accentMat);
+    hat.position.set(0.06, 0.42, 0); hat.rotation.z = -0.18; headGrp.add(hat);
     g.add(headGrp);
 
-    // Arms (pivoted at shoulders)
-    const armGeo = new THREE.CylinderGeometry(0.085, 0.08, 0.62, 16);
+    const armGeo = new THREE.CylinderGeometry(0.085, 0.08, 0.62, 14);
     armGeo.translate(0, -0.28, 0);
     const armL = new THREE.Mesh(armGeo, bodyMat); armL.position.set(-0.4, 1.38, 0); g.add(armL);
     const armR = new THREE.Mesh(armGeo, bodyMat); armR.position.set(0.4, 1.38, 0); g.add(armR);
 
-    // Glowing Phone held in right hand (visible in Scene 3 Chaos!)
-    const phone = new THREE.Mesh(
-      new THREE.BoxGeometry(0.16, 0.26, 0.03),
-      new THREE.MeshBasicMaterial({ color: 0x7bdff2 })
-    );
-    phone.position.set(0, -0.58, 0.12);
-    phone.rotation.x = -0.55;
-    phone.visible = false;
+    const phone = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.26, 0.03), new THREE.MeshBasicMaterial({ color: 0x7bdff2 }));
+    phone.position.set(0, -0.58, 0.12); phone.rotation.x = -0.55; phone.visible = false;
     armR.add(phone);
 
-    g.userData = { headGrp, armL, armR, phone, baseX: x, baseZ: z, baseRotY: rotY };
+    g.userData = { headGrp, armL, armR, phone };
     scene.add(g);
     return g;
   }
@@ -1144,28 +1245,18 @@
     createStylizedFriend(0x06d6a0, 0x4cc9f0, -0.1, -3.5, 0.0)
   ];
 
-  /* =========================================================
-     3. EXACT 3D ERBI MASCOT (PRESERVING REFERENCE DESIGN)
-     ========================================================= */
+  /* --- EXACT 3D ERBI MASCOT --- */
   function roundedRectShape(w, h, r) {
-    const s = new THREE.Shape();
-    const x = -w / 2, y = -h / 2;
-    s.moveTo(x + r, y);
-    s.lineTo(x + w - r, y);
-    s.quadraticCurveTo(x + w, y, x + w, y + r);
-    s.lineTo(x + w, y + h - r);
-    s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    s.lineTo(x + r, y + h);
-    s.quadraticCurveTo(x, y + h, x, y + h - r);
-    s.lineTo(x, y + r);
-    s.quadraticCurveTo(x, y, x + r, y);
+    const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+    s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+    s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+    s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
     return s;
   }
 
-  // Dynamic High-Res Canvas Texture for Erbi's Exact Front Face
   const erbiFaceCanvas = document.createElement("canvas");
-  erbiFaceCanvas.width = 512;
-  erbiFaceCanvas.height = 512;
+  erbiFaceCanvas.width = 512; erbiFaceCanvas.height = 512;
   const fctx = erbiFaceCanvas.getContext("2d");
   const erbiFaceTex = new THREE.CanvasTexture(erbiFaceCanvas);
   erbiFaceTex.anisotropy = 8;
@@ -1174,163 +1265,78 @@
     const w = 512, h = 512;
     fctx.clearRect(0, 0, w, h);
 
-    // Rich Crimson-Magenta Gradient matching reference logo
     const bg = fctx.createLinearGradient(30, 20, 480, 495);
-    bg.addColorStop(0, "#e62458");
-    bg.addColorStop(0.52, "#b80d3d");
-    bg.addColorStop(1, "#6f0624");
-    fctx.fillStyle = bg;
-    fctx.fillRect(0, 0, w, h);
+    bg.addColorStop(0, "#e62458"); bg.addColorStop(0.52, "#b80d3d"); bg.addColorStop(1, "#6f0624");
+    fctx.fillStyle = bg; fctx.fillRect(0, 0, w, h);
 
-    // Glossy Diagonal Glass Sheen
     const sheen = fctx.createLinearGradient(0, 0, 420, 420);
-    sheen.addColorStop(0, "rgba(255, 220, 235, 0.22)");
-    sheen.addColorStop(0.45, "rgba(255, 255, 255, 0.04)");
-    sheen.addColorStop(0.46, "rgba(0, 0, 0, 0)");
-    fctx.fillStyle = sheen;
-    fctx.fillRect(0, 0, w, h);
+    sheen.addColorStop(0, "rgba(255, 220, 235, 0.22)"); sheen.addColorStop(0.45, "rgba(255,255,255,0.04)"); sheen.addColorStop(0.46, "rgba(0,0,0,0)");
+    fctx.fillStyle = sheen; fctx.fillRect(0, 0, w, h);
 
-    // Glowing Pink-White Inner Rounded Frame (exact reference detail)
     const pad = 34, rad = 64;
     fctx.save();
     fctx.beginPath();
-    fctx.moveTo(pad + rad, pad);
-    fctx.lineTo(w - pad - rad, pad);
-    fctx.quadraticCurveTo(w - pad, pad, w - pad, pad + rad);
-    fctx.lineTo(w - pad, h - pad - rad);
-    fctx.quadraticCurveTo(w - pad, h - pad, w - pad - rad, h - pad);
-    fctx.lineTo(pad + rad, h - pad);
-    fctx.quadraticCurveTo(pad, h - pad, pad, h - pad - rad);
-    fctx.lineTo(pad, pad + rad);
-    fctx.quadraticCurveTo(pad, pad, pad + rad, pad);
+    fctx.moveTo(pad + rad, pad); fctx.lineTo(w - pad - rad, pad); fctx.quadraticCurveTo(w - pad, pad, w - pad, pad + rad);
+    fctx.lineTo(w - pad, h - pad - rad); fctx.quadraticCurveTo(w - pad, h - pad, w - pad - rad, h - pad);
+    fctx.lineTo(pad + rad, h - pad); fctx.quadraticCurveTo(pad, h - pad, pad, h - pad - rad);
+    fctx.lineTo(pad, pad + rad); fctx.quadraticCurveTo(pad, pad, pad + rad, pad);
     fctx.closePath();
-    fctx.shadowColor = "#ff6b9d";
-    fctx.shadowBlur = 18;
-    fctx.strokeStyle = "rgba(255, 225, 238, 0.9)";
-    fctx.lineWidth = 8;
-    fctx.stroke();
+    fctx.shadowColor = "#ff6b9d"; fctx.shadowBlur = 18;
+    fctx.strokeStyle = "rgba(255, 225, 238, 0.9)"; fctx.lineWidth = 8; fctx.stroke();
     fctx.restore();
 
-    // Top-Left "68" & Top-Right "₹"
     fctx.save();
-    fctx.shadowColor = "rgba(0, 0, 0, 0.35)";
-    fctx.shadowBlur = 8;
-    fctx.shadowOffsetY = 4;
-    fctx.fillStyle = "#ffffff";
-    fctx.font = "800 54px Sora, system-ui, sans-serif";
-    fctx.textAlign = "left";
-    fctx.textBaseline = "top";
+    fctx.shadowColor = "rgba(0,0,0,0.35)"; fctx.shadowBlur = 8; fctx.shadowOffsetY = 4; fctx.fillStyle = "#ffffff";
+    fctx.font = "800 54px Sora, system-ui, sans-serif"; fctx.textAlign = "left"; fctx.textBaseline = "top";
     fctx.fillText("68", 68, 64);
-
-    fctx.font = "700 58px Sora, system-ui, sans-serif";
-    fctx.textAlign = "right";
+    fctx.font = "700 58px Sora, system-ui, sans-serif"; fctx.textAlign = "right";
     fctx.fillText("₹", 442, 60);
-
-    // Center Bold White 3D-Embossed "Er"
-    fctx.font = "800 186px Sora, system-ui, sans-serif";
-    fctx.textAlign = "center";
-    fctx.textBaseline = "middle";
-    fctx.shadowColor = "rgba(40, 0, 15, 0.45)";
-    fctx.shadowBlur = 14;
-    fctx.shadowOffsetY = 8;
+    fctx.font = "800 186px Sora, system-ui, sans-serif"; fctx.textAlign = "center"; fctx.textBaseline = "middle";
+    fctx.shadowColor = "rgba(40,0,15,0.45)"; fctx.shadowBlur = 14; fctx.shadowOffsetY = 8;
     fctx.fillText("Er", 256, 250);
     fctx.restore();
 
-    // Rosy Glowing Blush Cheeks
     const drawBlush = (cx, cy) => {
       const g = fctx.createRadialGradient(cx, cy, 4, cx, cy, 34);
-      g.addColorStop(0, "rgba(255, 130, 175, 0.85)");
-      g.addColorStop(1, "rgba(255, 130, 175, 0)");
-      fctx.fillStyle = g;
-      fctx.beginPath();
-      fctx.ellipse(cx, cy, 34, 18, 0, 0, Math.PI * 2);
-      fctx.fill();
+      g.addColorStop(0, "rgba(255,130,175,0.85)"); g.addColorStop(1, "rgba(255,130,175,0)");
+      fctx.fillStyle = g; fctx.beginPath(); fctx.ellipse(cx, cy, 34, 18, 0, 0, Math.PI * 2); fctx.fill();
     };
-    drawBlush(172, 412);
-    drawBlush(340, 412);
+    drawBlush(172, 412); drawBlush(340, 412);
 
-    // Expressive Cute Eyes + Mouth
-    const eyeLX = 205 + lookX * 10;
-    const eyeRX = 307 + lookX * 10;
-    const eyeY = 392 + lookY * 8;
-
-    const drawGlossyEye = (cx, cy, scaleY = 1) => {
-      fctx.save();
-      fctx.translate(cx, cy);
-      fctx.scale(1, Math.max(0.12, scaleY));
-      fctx.fillStyle = "#19060d";
-      fctx.beginPath();
-      fctx.arc(0, 0, 19, 0, Math.PI * 2);
-      fctx.fill();
-      if (scaleY > 0.35) {
-        // Specular catchlights
+    const eyeLX = 205 + lookX * 10, eyeRX = 307 + lookX * 10, eyeY = 392 + lookY * 8;
+    const drawGlossyEye = (cx, cy, sy = 1) => {
+      fctx.save(); fctx.translate(cx, cy); fctx.scale(1, Math.max(0.12, sy));
+      fctx.fillStyle = "#19060d"; fctx.beginPath(); fctx.arc(0, 0, 19, 0, Math.PI * 2); fctx.fill();
+      if (sy > 0.35) {
         fctx.fillStyle = "#ffffff";
-        fctx.beginPath();
-        fctx.arc(-5 + lookX * 2, -6 + lookY * 2, 6.5, 0, Math.PI * 2);
-        fctx.fill();
-        fctx.beginPath();
-        fctx.arc(6, 6, 3, 0, Math.PI * 2);
-        fctx.fill();
+        fctx.beginPath(); fctx.arc(-5 + lookX * 2, -6 + lookY * 2, 6.5, 0, Math.PI * 2); fctx.fill();
+        fctx.beginPath(); fctx.arc(6, 6, 3, 0, Math.PI * 2); fctx.fill();
       }
       fctx.restore();
     };
 
     fctx.lineCap = "round";
     if (mood === "dance") {
-      // Joyful ^ ^ eyes
-      fctx.strokeStyle = "#1d060e";
-      fctx.lineWidth = 8;
-      [eyeLX, eyeRX].forEach(ex => {
-        fctx.beginPath();
-        fctx.arc(ex, eyeY + 6, 16, Math.PI * 1.15, Math.PI * 1.85);
-        fctx.stroke();
-      });
-      // Big happy open grin
-      fctx.fillStyle = "#1d060e";
-      fctx.beginPath();
-      fctx.arc(256, 405, 22, 0.1, Math.PI - 0.1);
-      fctx.closePath();
-      fctx.fill();
+      fctx.strokeStyle = "#1d060e"; fctx.lineWidth = 8;
+      [eyeLX, eyeRX].forEach(ex => { fctx.beginPath(); fctx.arc(ex, eyeY + 6, 16, Math.PI * 1.15, Math.PI * 1.85); fctx.stroke(); });
+      fctx.fillStyle = "#1d060e"; fctx.beginPath(); fctx.arc(256, 405, 22, 0.1, Math.PI - 0.1); fctx.closePath(); fctx.fill();
     } else if (mood === "confused") {
-      // Wide curious eyes watching friends
-      drawGlossyEye(eyeLX, eyeY, 1.05 * (1 - blink));
-      drawGlossyEye(eyeRX, eyeY, 1.05 * (1 - blink));
-      // Small puzzled 'o' / flat mouth
-      fctx.strokeStyle = "#1d060e";
-      fctx.lineWidth = 6.5;
-      fctx.beginPath();
-      fctx.moveTo(242, 418);
-      fctx.quadraticCurveTo(256, 412, 270, 418);
-      fctx.stroke();
+      drawGlossyEye(eyeLX, eyeY, 1.05 * (1 - blink)); drawGlossyEye(eyeRX, eyeY, 1.05 * (1 - blink));
+      fctx.strokeStyle = "#1d060e"; fctx.lineWidth = 6.5;
+      fctx.beginPath(); fctx.moveTo(242, 418); fctx.quadraticCurveTo(256, 412, 270, 418); fctx.stroke();
     } else if (mood === "wink") {
-      // Confident camera wink!
       drawGlossyEye(eyeLX, eyeY, 1);
-      fctx.strokeStyle = "#1d060e";
-      fctx.lineWidth = 7.5;
-      fctx.beginPath();
-      fctx.arc(eyeRX, eyeY + 4, 15, Math.PI * 1.15, Math.PI * 1.85);
-      fctx.stroke();
-      // Confident smirk smile
-      fctx.beginPath();
-      fctx.moveTo(234, 409);
-      fctx.quadraticCurveTo(256, 434, 280, 406);
-      fctx.stroke();
+      fctx.strokeStyle = "#1d060e"; fctx.lineWidth = 7.5;
+      fctx.beginPath(); fctx.arc(eyeRX, eyeY + 4, 15, Math.PI * 1.15, Math.PI * 1.85); fctx.stroke();
+      fctx.beginPath(); fctx.moveTo(234, 409); fctx.quadraticCurveTo(256, 434, 280, 406); fctx.stroke();
     } else {
-      // Default adorable glossy eyes + warm smile (exact reference)
-      drawGlossyEye(eyeLX, eyeY, 1 - blink);
-      drawGlossyEye(eyeRX, eyeY, 1 - blink);
-      fctx.strokeStyle = "#1d060e";
-      fctx.lineWidth = 7;
-      fctx.beginPath();
-      fctx.moveTo(237, 410);
-      fctx.quadraticCurveTo(256, 430, 275, 410);
-      fctx.stroke();
+      drawGlossyEye(eyeLX, eyeY, 1 - blink); drawGlossyEye(eyeRX, eyeY, 1 - blink);
+      fctx.strokeStyle = "#1d060e"; fctx.lineWidth = 7;
+      fctx.beginPath(); fctx.moveTo(237, 410); fctx.quadraticCurveTo(256, 430, 275, 410); fctx.stroke();
     }
-
     erbiFaceTex.needsUpdate = true;
   }
 
-  // Assemble 3D Erbi Mascot Group
   const erbiRoot = new THREE.Group();
   const erbiBodyGrp = new THREE.Group();
   erbiRoot.add(erbiBodyGrp);
@@ -1338,160 +1344,423 @@
 
   const tileW = 2.05, tileH = 2.05, tileR = 0.36;
   const extrudeGeo = new THREE.ExtrudeGeometry(roundedRectShape(tileW, tileH, tileR), {
-    depth: 0.34,
-    bevelEnabled: true,
-    bevelThickness: 0.12,
-    bevelSize: 0.1,
-    bevelSegments: 8,
-    curveSegments: 20
+    depth: 0.34, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 8, curveSegments: 20
   });
   extrudeGeo.center();
+  erbiBodyGrp.add(new THREE.Mesh(extrudeGeo, new THREE.MeshStandardMaterial({
+    color: 0xb80b3b, roughness: 0.22, metalness: 0.35, emissive: 0x450317, emissiveIntensity: 0.45
+  })));
 
-  const tileSideMat = new THREE.MeshStandardMaterial({
-    color: 0xb80b3b,
-    roughness: 0.22,
-    metalness: 0.35,
-    emissive: 0x450317,
-    emissiveIntensity: 0.45
-  });
-  const erbiBlock = new THREE.Mesh(extrudeGeo, tileSideMat);
-  erbiBodyGrp.add(erbiBlock);
-
-  // Pixel-aligned Front Face Mesh with Normalized UVs
   const faceGeo = new THREE.ShapeGeometry(roundedRectShape(tileW + 0.04, tileH + 0.04, tileR), 20);
-  const posAttr = faceGeo.attributes.position;
-  const uvAttr = faceGeo.attributes.uv;
+  const posAttr = faceGeo.attributes.position, uvAttr = faceGeo.attributes.uv;
   const fw = tileW + 0.04, fh = tileH + 0.04;
-  for (let i = 0; i < posAttr.count; i++) {
-    uvAttr.setXY(i, (posAttr.getX(i) + fw / 2) / fw, (posAttr.getY(i) + fh / 2) / fh);
-  }
+  for (let i = 0; i < posAttr.count; i++) uvAttr.setXY(i, (posAttr.getX(i) + fw / 2) / fw, (posAttr.getY(i) + fh / 2) / fh);
   uvAttr.needsUpdate = true;
-
-  const faceMat = new THREE.MeshStandardMaterial({
-    map: erbiFaceTex,
-    roughness: 0.2,
-    metalness: 0.18
-  });
-  const erbiFrontFace = new THREE.Mesh(faceGeo, faceMat);
+  const erbiFrontFace = new THREE.Mesh(faceGeo, new THREE.MeshStandardMaterial({ map: erbiFaceTex, roughness: 0.2, metalness: 0.18 }));
   erbiFrontFace.position.z = 0.296;
   erbiBodyGrp.add(erbiFrontFace);
 
-  // Glowing Neon Pink Orbit Ring Wrapping Around Erbi (exact reference!)
   const orbitRingGrp = new THREE.Group();
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0xff6fa1 });
-  const ringGeo = new THREE.TorusGeometry(1.78, 0.042, 16, 96);
-  const orbitRing = new THREE.Mesh(ringGeo, ringMat);
-  orbitRing.scale.set(1.06, 0.56, 1.0);
-  orbitRingGrp.add(orbitRing);
-
-  // Outer Soft Halo Ring
-  const haloMat = new THREE.MeshBasicMaterial({ color: 0xff2e63, transparent: true, opacity: 0.35 });
-  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.09, 12, 80), haloMat);
-  haloRing.scale.set(1.06, 0.56, 1.0);
-  orbitRingGrp.add(haloRing);
-
+  const orbitRing = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.042, 16, 96), new THREE.MeshBasicMaterial({ color: 0xff6fa1 }));
+  orbitRing.scale.set(1.06, 0.56, 1.0); orbitRingGrp.add(orbitRing);
+  const haloRing = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.09, 12, 80), new THREE.MeshBasicMaterial({ color: 0xff2e63, transparent: true, opacity: 0.35 }));
+  haloRing.scale.set(1.06, 0.56, 1.0); orbitRingGrp.add(haloRing);
   orbitRingGrp.rotation.set(0.32, 0.1, 0.28);
   erbiRoot.add(orbitRingGrp);
 
-  // Top-Right 4-Point Pink Sparkles (exact reference!)
   function createSparkle(size, colorHex) {
     const s = new THREE.Shape();
-    s.moveTo(0, size);
-    s.quadraticCurveTo(0, 0, size, 0);
-    s.quadraticCurveTo(0, 0, 0, -size);
-    s.quadraticCurveTo(0, 0, -size, 0);
-    s.quadraticCurveTo(0, 0, 0, size);
-    const mesh = new THREE.Mesh(
-      new THREE.ShapeGeometry(s, 10),
-      new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide })
-    );
-    return mesh;
+    s.moveTo(0, size); s.quadraticCurveTo(0, 0, size, 0); s.quadraticCurveTo(0, 0, 0, -size);
+    s.quadraticCurveTo(0, 0, -size, 0); s.quadraticCurveTo(0, 0, 0, size);
+    return new THREE.Mesh(new THREE.ShapeGeometry(s, 10), new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide }));
   }
-
-  const sparklesGrp = new THREE.Group();
   const sp1 = createSparkle(0.32, 0xffd6e6); sp1.position.set(1.38, 1.38, 0.25);
   const sp2 = createSparkle(0.18, 0xff7aa8); sp2.position.set(1.02, 1.62, 0.25);
   const sp3 = createSparkle(0.16, 0xff7aa8); sp3.position.set(1.58, 1.02, 0.25);
-  sparklesGrp.add(sp1, sp2, sp3);
-  erbiRoot.add(sparklesGrp);
+  erbiRoot.add(sp1, sp2, sp3);
 
-  // Soft Pink Glow Light Attached to Erbi
   const erbiGlowLight = new THREE.PointLight(0xff2e63, 2.2, 10);
   erbiGlowLight.position.set(0, 0, 1.4);
   erbiRoot.add(erbiGlowLight);
 
-  /* --- 3D CONFETTI SYSTEM --- */
-  const CONFETTI_COUNT = 240;
+  // 3D Confetti
   const confettiGeo = new THREE.PlaneGeometry(0.13, 0.075);
   const confettiColors = [0xff2e63, 0xffd166, 0x4cc9f0, 0x2ee59d, 0xff8fab, 0xffffff];
   const confettiMeshes = [];
-  const confettiGroup = new THREE.Group();
-  scene.add(confettiGroup);
-
-  for (let i = 0; i < CONFETTI_COUNT; i++) {
-    const m = new THREE.Mesh(
-      confettiGeo,
-      new THREE.MeshStandardMaterial({
-        color: confettiColors[i % confettiColors.length],
-        roughness: 0.25,
-        metalness: 0.45,
-        side: THREE.DoubleSide
-      })
-    );
-    const x = (Math.random() - 0.5) * 12;
-    const y = Math.random() * 10 - 1;
-    const z = (Math.random() - 0.5) * 11;
+  for (let i = 0; i < 220; i++) {
+    const m = new THREE.Mesh(confettiGeo, new THREE.MeshStandardMaterial({
+      color: confettiColors[i % confettiColors.length], roughness: 0.25, metalness: 0.45, side: THREE.DoubleSide
+    }));
+    const x = (Math.random() - 0.5) * 12, y = Math.random() * 10 - 1, z = (Math.random() - 0.5) * 11;
     m.position.set(x, y, z);
     m.userData = {
-      x, y, z,
-      fallSpeed: 0.7 + Math.random() * 1.1,
-      swayFreq: 1.2 + Math.random() * 1.8,
-      swayAmp: 0.3 + Math.random() * 0.5,
-      rotSpdX: (Math.random() - 0.5) * 6,
-      rotSpdY: (Math.random() - 0.5) * 6,
-      phase: Math.random() * Math.PI * 2
+      x, y, z, fallSpeed: 0.7 + Math.random() * 1.1, swayFreq: 1.2 + Math.random() * 1.8,
+      swayAmp: 0.3 + Math.random() * 0.5, rotSpdX: (Math.random() - 0.5) * 6, rotSpdY: (Math.random() - 0.5) * 6, phase: Math.random() * Math.PI * 2
     };
-    confettiGroup.add(m);
+    scene.add(m);
     confettiMeshes.push(m);
   }
 
   /* =========================================================
-     4. HUD DOM REFERENCES & TIMELINE CHOREOGRAPHY (0–24s)
+     4. 2D CANVAS HUD ENGINE (PIXEL-PERFECT IN PREVIEW + EXPORT!)
      ========================================================= */
-  const elFlash = document.getElementById("flash-layer");
-  const elNyBadge = document.getElementById("ny-badge");
-  const elChaos = document.getElementById("chaos-layer");
-  const elCbs = [1, 2, 3, 4].map(i => document.getElementById("cb-" + i));
-  const elIdea = document.getElementById("idea-pop");
-  const elUiWrap = document.getElementById("erbium-ui-wrap");
-  const elPhone = document.getElementById("erb-phone-card");
-  const elScan = document.getElementById("ui-scan-line");
-  const elRows = [1, 2, 3].map(i => document.getElementById("ui-r" + i));
-  const elSettle = document.getElementById("ui-settle-box");
-  const elUpiPill = document.getElementById("ui-upi-pill");
-  const elBrand = document.getElementById("brand-reveal");
-  const elHeadline = document.getElementById("reveal-headline");
-  const elLockup = document.getElementById("reveal-lockup");
+  function rrPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
 
-  let lastFaceKey = "";
+  function drawPill(ctx, cx, cy, text, bg, border, color, font = "700 21px Sora, sans-serif", px = 26, h = 48) {
+    ctx.save();
+    ctx.font = font;
+    const tw = ctx.measureText(text).width;
+    const w = tw + px * 2;
+    rrPath(ctx, cx - w / 2, cy - h / 2, w, h, h / 2);
+    ctx.fillStyle = bg; ctx.fill();
+    if (border) { ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.stroke(); }
+    ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(text, cx, cy + 1);
+    ctx.restore();
+  }
 
-  function setFaceIfChanged(mood, blink, lx, ly) {
-    const k = `${mood}|${blink.toFixed(1)}|${lx.toFixed(1)}|${ly.toFixed(1)}`;
-    if (k !== lastFaceKey) {
-      lastFaceKey = k;
-      drawErbiFace(mood, blink, lx, ly);
+  function drawHud(t) {
+    const ctx = hctx;
+    ctx.clearRect(0, 0, HUD_W, HUD_H);
+
+    // Subtle Cinematic Vignette
+    const vig = ctx.createRadialGradient(HUD_W / 2, HUD_H * 0.44, HUD_W * 0.25, HUD_W / 2, HUD_H * 0.5, HUD_H * 0.65);
+    vig.addColorStop(0, "rgba(0,0,0,0)");
+    vig.addColorStop(1, "rgba(4,2,10,0.62)");
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, HUD_W, HUD_H);
+
+    // Top/Bottom Cinema Gradient
+    const tb = ctx.createLinearGradient(0, 0, 0, HUD_H);
+    tb.addColorStop(0, "rgba(6,3,12,0.48)"); tb.addColorStop(0.18, "rgba(6,3,12,0)");
+    tb.addColorStop(0.76, "rgba(6,3,12,0)"); tb.addColorStop(1, "rgba(6,3,12,0.75)");
+    ctx.fillStyle = tb;
+    ctx.fillRect(0, 0, HUD_W, HUD_H);
+
+    // Scene 1 & 2 Pill
+    if (t < 4.5) {
+      const op = invLerp(0.4, 1.1, t) * (1 - invLerp(3.9, 4.5, t));
+      if (op > 0.01) {
+        ctx.save(); ctx.globalAlpha = op;
+        const dy = lerp(-24, 0, easeOutCubic(invLerp(0.4, 1.1, t)));
+        drawPill(ctx, HUD_W / 2, 108 + dy, "✨ NEW YEAR HOUSE PARTY ✨", "rgba(20,10,28,0.72)", "rgba(255,209,102,0.65)", "#ffd166");
+        ctx.restore();
+      }
+    } else if (t < 9.2) {
+      const op = invLerp(4.65, 5.15, t) * (1 - invLerp(8.7, 9.2, t));
+      if (op > 0.01) {
+        ctx.save(); ctx.globalAlpha = op;
+        drawPill(ctx, HUD_W / 2, 108, "🎉 CELEBRATE TOGETHER 🎉", "rgba(20,10,28,0.72)", "rgba(255,209,102,0.65)", "#ffd166");
+        ctx.restore();
+      }
+    }
+
+    // Scene 3: Expense Chaos Bubbles (9.2s - 12.1s) + Comedic Pop (12.65s - 14.2s)
+    if (t >= 9.2 && t < 12.15) {
+      const op = invLerp(9.3, 9.75, t) * (1 - invLerp(11.75, 12.15, t));
+      if (op > 0.01) {
+        ctx.save(); ctx.globalAlpha = op;
+        drawPill(ctx, HUD_W / 2, 118, "PARTY OVER", "rgba(255,46,99,0.22)", "rgba(255,46,99,0.65)", "#ff8fb1", "700 18px Sora, sans-serif", 22, 40);
+        ctx.font = "800 42px Sora, sans-serif";
+        ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 18;
+        ctx.fillText("Who paid for what?! 🤯", HUD_W / 2, 184);
+        ctx.shadowBlur = 0;
+
+        const bubbles = [
+          { t0: 9.5,  x: 52,  y: 268, w: 326, icon: "🍕", title: "Food & Snacks",      sub: "₹2,400 · Aarav", rot: -0.035, hi: false },
+          { t0: 10.0, x: 334, y: 396, w: 336, icon: "🎈", title: "Decor & Lights",     sub: "₹1,600 · Riya",  rot:  0.035, hi: false },
+          { t0: 10.5, x: 64,  y: 530, w: 344, icon: "🏠", title: "Venue Booking",      sub: "₹6,000 · Kabir", rot: -0.025, hi: false },
+          { t0: 11.0, x: 274, y: 668, w: 396, icon: "🧮", title: "Wait… ₹10,000 ÷ 4?", sub: "Total Hisab Chaos!", rot: 0.03, hi: true }
+        ];
+
+        bubbles.forEach((b, i) => {
+          const pop = easeOutBack(invLerp(b.t0, b.t0 + 0.35, t));
+          if (pop <= 0.01) return;
+          const bob = Math.sin(t * 4.2 + i) * 7;
+          ctx.save();
+          ctx.globalAlpha = op * clamp(pop);
+          ctx.translate(b.x + b.w / 2, b.y + 46 + bob);
+          ctx.rotate(b.rot);
+          ctx.scale(lerp(0.65, 1, pop), lerp(0.65, 1, pop));
+          rrPath(ctx, -b.w / 2, -46, b.w, 92, 26);
+          ctx.fillStyle = b.hi ? "rgba(255,46,99,0.28)" : "rgba(16,14,28,0.88)";
+          ctx.fill();
+          ctx.strokeStyle = b.hi ? "rgba(255,107,157,0.72)" : "rgba(255,255,255,0.2)";
+          ctx.lineWidth = 2.2; ctx.stroke();
+
+          ctx.font = "36px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillText(b.icon, -b.w / 2 + 20, 2);
+          ctx.font = "700 23px Sora, sans-serif"; ctx.fillStyle = "#ffffff";
+          ctx.fillText(b.title, -b.w / 2 + 74, -12);
+          ctx.font = "700 19px JetBrains Mono, monospace"; ctx.fillStyle = "#ff85b3";
+          ctx.fillText(b.sub, -b.w / 2 + 74, 18);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+    }
+
+    // Comedic Wink Pop (12.65s - 14.2s)
+    if (t >= 12.6 && t < 14.2) {
+      const pop = easeOutBack(invLerp(12.65, 13.05, t));
+      const fade = 1 - invLerp(13.9, 14.2, t);
+      const op = clamp(pop) * fade;
+      if (op > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = op;
+        ctx.translate(HUD_W / 2, 330);
+        ctx.scale(lerp(0.55, 1, pop), lerp(0.55, 1, pop));
+        const g = ctx.createLinearGradient(-220, 0, 220, 0);
+        g.addColorStop(0, "#ff2e63"); g.addColorStop(1, "#ff7aa8");
+        drawPill(ctx, 0, 0, "✨ Hold on… Erbi’s got this!", g, "rgba(255,255,255,0.35)", "#ffffff", "800 25px Sora, sans-serif", 32, 62);
+        ctx.restore();
+      }
+    }
+
+    // Scene 4: Sleek Erbium Expense-Splitting UI Card (14.25s - 19.5s)
+    if (t >= 14.25 && t < 19.5) {
+      const uiIn = easeOutCubic(invLerp(14.3, 15.0, t));
+      const uiOut = 1 - easeInOutCubic(invLerp(19.0, 19.5, t));
+      const op = uiIn * uiOut;
+      if (op > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = op;
+        const cw = 620, ch = 780;
+        const cx = HUD_W / 2, cy = 775 + lerp(55, 0, uiIn);
+        const sc = lerp(0.9, 1, uiIn) * lerp(0.93, 1, uiOut);
+
+        ctx.translate(cx, cy);
+        ctx.scale(sc, sc);
+
+        // Card Background
+        rrPath(ctx, -cw / 2, -ch / 2, cw, ch, 40);
+        const cardGrad = ctx.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2);
+        cardGrad.addColorStop(0, "rgba(25,15,36,0.95)");
+        cardGrad.addColorStop(1, "rgba(11,8,19,0.97)");
+        ctx.fillStyle = cardGrad;
+        ctx.shadowColor = "rgba(255,46,99,0.28)"; ctx.shadowBlur = 46;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(255,92,138,0.5)"; ctx.lineWidth = 2.6; ctx.stroke();
+
+        // Clip interior for Laser Scan Sweep
+        ctx.save();
+        rrPath(ctx, -cw / 2, -ch / 2, cw, ch, 40);
+        ctx.clip();
+
+        const x0 = -cw / 2 + 28, y0 = -ch / 2 + 28, iw = cw - 56;
+
+        // Card Header
+        rrPath(ctx, x0, y0, 56, 56, 16);
+        const miniBg = ctx.createLinearGradient(x0, y0, x0 + 56, y0 + 56);
+        miniBg.addColorStop(0, "#ff2e63"); miniBg.addColorStop(1, "#9e0732");
+        ctx.fillStyle = miniBg; ctx.fill();
+        ctx.strokeStyle = "rgba(255,214,230,0.55)"; ctx.lineWidth = 1.8; ctx.stroke();
+        ctx.fillStyle = "#fff"; ctx.font = "800 24px Sora, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("Er", x0 + 28, y0 + 30);
+
+        ctx.textAlign = "left";
+        ctx.font = "800 24px Sora, sans-serif"; ctx.fillStyle = "#fff";
+        ctx.fillText("New Year Party", x0 + 72, y0 + 18);
+        ctx.font = "600 18px DM Sans, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.62)";
+        ctx.fillText("4 Friends · Auto-Split", x0 + 72, y0 + 44);
+
+        ctx.textAlign = "right";
+        ctx.font = "700 14px Sora, sans-serif"; ctx.fillStyle = "#ff8fb1";
+        ctx.fillText("TOTAL SPEND", x0 + iw, y0 + 14);
+        ctx.font = "700 28px JetBrains Mono, monospace"; ctx.fillStyle = "#ffffff";
+        ctx.fillText("₹10,000", x0 + iw, y0 + 44);
+
+        // Divider
+        ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x0, y0 + 78); ctx.lineTo(x0 + iw, y0 + 78); ctx.stroke();
+
+        // Section Label
+        ctx.textAlign = "left"; ctx.font = "700 15px Sora, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.55)";
+        ctx.fillText("SHARED EXPENSES", x0, y0 + 108);
+
+        // 3 Expense Rows
+        const rows = [
+          { t0: 14.9,  ico: "🍕", title: "Food & Snacks",  sub: "Paid by Aarav", amt: "₹2,400" },
+          { t0: 15.35, ico: "🎈", title: "Decor & Lights", sub: "Paid by Riya",  amt: "₹1,600" },
+          { t0: 15.8,  ico: "🏠", title: "Venue Booking",  sub: "Paid by Kabir", amt: "₹6,000" }
+        ];
+        rows.forEach((r, idx) => {
+          const rp = easeOutCubic(invLerp(r.t0, r.t0 + 0.35, t));
+          if (rp <= 0.01) return;
+          const ry = y0 + 132 + idx * 90;
+          const rx = x0 + lerp(-28, 0, rp);
+          ctx.save(); ctx.globalAlpha = op * rp;
+          rrPath(ctx, rx, ry, iw, 76, 20);
+          ctx.fillStyle = "rgba(255,255,255,0.055)"; ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.09)"; ctx.lineWidth = 1.5; ctx.stroke();
+
+          ctx.font = "30px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillText(r.ico, rx + 18, ry + 39);
+          ctx.font = "700 21px DM Sans, sans-serif"; ctx.fillStyle = "#fff";
+          ctx.fillText(r.title, rx + 66, ry + 26);
+          ctx.font = "600 16px DM Sans, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.58)";
+          ctx.fillText(r.sub, rx + 66, ry + 52);
+          ctx.font = "700 22px JetBrains Mono, monospace"; ctx.fillStyle = "#ffd6e6"; ctx.textAlign = "right";
+          ctx.fillText(r.amt, rx + iw - 18, ry + 39);
+          ctx.restore();
+        });
+
+        // Instant Splits Settlement Box (16.95s+)
+        const setP = easeOutCubic(invLerp(16.95, 17.45, t));
+        if (setP > 0.01) {
+          const sy = y0 + 422 + lerp(24, 0, setP);
+          ctx.save(); ctx.globalAlpha = op * setP;
+          rrPath(ctx, x0, sy, iw, 294, 24);
+          const sGrad = ctx.createLinearGradient(x0, sy, x0 + iw, sy + 294);
+          sGrad.addColorStop(0, "rgba(46,229,157,0.16)"); sGrad.addColorStop(1, "rgba(255,46,99,0.1)");
+          ctx.fillStyle = sGrad; ctx.fill();
+          ctx.strokeStyle = "rgba(46,229,157,0.45)"; ctx.lineWidth = 2; ctx.stroke();
+
+          ctx.font = "800 17px Sora, sans-serif"; ctx.fillStyle = "#2ee59d"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+          ctx.fillText("✓ INSTANT SPLITS", x0 + 20, sy + 32);
+          ctx.font = "700 17px JetBrains Mono, monospace"; ctx.fillStyle = "rgba(255,255,255,0.82)"; ctx.textAlign = "right";
+          ctx.fillText("₹2,500 / person", x0 + iw - 20, sy + 32);
+
+          const settles = [
+            ["Aarav → Kabir", "₹100"],
+            ["Riya → Kabir",  "₹900"],
+            ["Meera → Kabir", "₹2,500"]
+          ];
+          settles.forEach((st, i) => {
+            const iy = sy + 78 + i * 48;
+            ctx.textAlign = "left"; ctx.font = "600 21px DM Sans, sans-serif"; ctx.fillStyle = "#ffffff";
+            ctx.fillText(st[0], x0 + 22, iy);
+            ctx.textAlign = "right"; ctx.font = "700 22px JetBrains Mono, monospace"; ctx.fillStyle = "#2ee59d";
+            ctx.fillText(st[1], x0 + iw - 22, iy);
+            if (i < 2) {
+              ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.lineWidth = 1;
+              ctx.beginPath(); ctx.moveTo(x0 + 20, iy + 24); ctx.lineTo(x0 + iw - 20, iy + 24); ctx.stroke();
+            }
+          });
+
+          // 1-Tap UPI Pill (17.55s+)
+          const upiP = easeOutBack(invLerp(17.55, 18.05, t));
+          if (upiP > 0.01) {
+            ctx.save();
+            ctx.translate(x0 + iw / 2, sy + 246);
+            ctx.scale(lerp(0.85, 1, upiP), lerp(0.85, 1, upiP));
+            rrPath(ctx, -(iw - 36) / 2, -28, iw - 36, 56, 18);
+            const uGrad = ctx.createLinearGradient(-iw / 2, 0, iw / 2, 0);
+            uGrad.addColorStop(0, "#ff2e63"); uGrad.addColorStop(1, "#ff5c8a");
+            ctx.fillStyle = uGrad; ctx.fill();
+            ctx.font = "800 21px Sora, sans-serif"; ctx.fillStyle = "#ffffff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText("⚡ Settle All via UPI in 1 Tap", 0, 1);
+            ctx.restore();
+          }
+          ctx.restore();
+        }
+
+        // Laser Scan Sweep (16.25s - 17.0s)
+        const scanP = invLerp(16.25, 17.0, t);
+        if (scanP > 0 && scanP < 1) {
+          const ly = -ch / 2 + scanP * ch;
+          ctx.save();
+          ctx.globalAlpha = op * Math.sin(scanP * Math.PI);
+          const lg = ctx.createLinearGradient(-cw / 2, ly, cw / 2, ly);
+          lg.addColorStop(0, "rgba(255,46,99,0)"); lg.addColorStop(0.5, "#ffffff"); lg.addColorStop(1, "rgba(255,46,99,0)");
+          ctx.fillStyle = lg;
+          ctx.shadowColor = "#ff2e63"; ctx.shadowBlur = 22;
+          ctx.fillRect(-cw / 2, ly - 3, cw, 6);
+          ctx.restore();
+        }
+
+        ctx.restore(); // end clip
+        ctx.restore();
+      }
+    }
+
+    // Scene 5: Final Brand Reveal Typography (19.5s - 24.0s)
+    if (t >= 19.5) {
+      // 19.8s: "THE PARTY ENDS. THE HISAB BEGINS."
+      const hP = easeOutCubic(invLerp(19.8, 20.45, t));
+      if (hP > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = hP;
+        const hy = 178 + lerp(32, 0, hP);
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.shadowColor = "rgba(0,0,0,0.88)"; ctx.shadowBlur = 26;
+        ctx.font = "800 44px Sora, sans-serif"; ctx.fillStyle = "#ffffff";
+        ctx.fillText("THE PARTY ENDS.", HUD_W / 2, hy);
+
+        const hg = ctx.createLinearGradient(160, hy + 56, 560, hy + 56);
+        hg.addColorStop(0, "#ff5c8a"); hg.addColorStop(1, "#ffd166");
+        ctx.fillStyle = hg;
+        ctx.fillText("THE HISAB BEGINS.", HUD_W / 2, hy + 56);
+        ctx.restore();
+      }
+
+      // 21.75s: ERBIUM + Tagline + URL
+      const lP = easeOutBack(invLerp(21.75, 22.45, t));
+      if (lP > 0.01) {
+        ctx.save();
+        ctx.globalAlpha = clamp(lP);
+        ctx.translate(HUD_W / 2, 1020 + lerp(34, 0, clamp(lP)));
+        ctx.scale(lerp(0.9, 1, lP), lerp(0.9, 1, lP));
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.font = "800 80px Sora, sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(255,46,99,0.72)"; ctx.shadowBlur = 32;
+        ctx.fillText("ERBIUM", 0, 0);
+
+        ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 14;
+        ctx.font = "600 26px DM Sans, sans-serif"; ctx.fillStyle = "#ffd6e6";
+        ctx.fillText("Enjoy the party. Leave the splits to Erbium.", 0, 68);
+        ctx.shadowBlur = 0;
+
+        drawPill(ctx, 0, 126, "erbium.info", "rgba(255,46,99,0.24)", "rgba(255,122,168,0.65)", "#ffffff", "700 20px JetBrains Mono, monospace", 26, 44);
+        ctx.restore();
+      }
+    }
+
+    // Scene Beat Flash Transitions
+    let flashOp = 0;
+    if (t >= 4.5 && t < 4.95) flashOp = (1 - invLerp(4.5, 4.95, t)) * 0.55;
+    else if (t >= 14.2 && t < 14.55) flashOp = (1 - invLerp(14.2, 14.55, t)) * 0.45;
+    else if (t >= 19.5 && t < 19.95) flashOp = (1 - invLerp(19.5, 19.95, t)) * 0.65;
+    if (flashOp > 0.01) {
+      ctx.save();
+      ctx.globalAlpha = flashOp;
+      const fg = ctx.createRadialGradient(HUD_W / 2, HUD_H / 2, 20, HUD_W / 2, HUD_H / 2, HUD_H * 0.65);
+      fg.addColorStop(0, "rgba(255,140,180,0.95)"); fg.addColorStop(1, "rgba(255,46,99,0.25)");
+      ctx.fillStyle = fg; ctx.fillRect(0, 0, HUD_W, HUD_H);
+      ctx.restore();
     }
   }
 
+  /* =========================================================
+     5. TIMELINE CHOREOGRAPHY (3D + 2D HUD)
+     ========================================================= */
+  let lastFaceKey = "";
+  function setFaceIfChanged(mood, blink, lx, ly) {
+    const k = `${mood}|${blink.toFixed(1)}|${lx.toFixed(1)}|${ly.toFixed(1)}`;
+    if (k !== lastFaceKey) { lastFaceKey = k; drawErbiFace(mood, blink, lx, ly); }
+  }
+
   function renderTimeline(t) {
-    const beat = Math.sin(t * Math.PI * (124 / 60));
-    const beatBounce = Math.abs(beat);
+    const beatBounce = Math.abs(Math.sin(t * Math.PI * (124 / 60)));
+    const blinkCycle = t % 3.1;
+    const blink = blinkCycle > 2.94 ? Math.sin(((blinkCycle - 2.94) / 0.16) * Math.PI) : 0;
 
-    // Natural eye blinking
-    const blinkCycle = (t % 3.1);
-    const blink = (blinkCycle > 2.94) ? Math.sin(((blinkCycle - 2.94) / 0.16) * Math.PI) : 0;
-
-    // 1. Update Balloons & Fairy Lights
     balloons.forEach(b => {
       const u = b.userData;
       b.position.y = u.baseY + Math.sin(t * u.speed + u.phase) * 0.25;
@@ -1506,309 +1775,428 @@
       bulb.scale.setScalar(isChaos ? 0.65 : pulse * 1.05);
     });
 
-    // Dynamic Party Lighting per Scene
     if (t < 9.2) {
-      scene.background.setHex(0x0d0618);
-      scene.fog.color.setHex(0x0d0618);
+      scene.background.setHex(0x0d0618); scene.fog.color.setHex(0x0d0618);
       pinkRim.intensity = 2.6 + beatBounce * 1.4;
       goldPartyLight.intensity = 2.2 + (1 - beatBounce) * 1.0;
-      cyanPartyLight.intensity = 1.6;
-      neonSign.material.opacity = 0.92;
+      cyanPartyLight.intensity = 1.6; neonSign.material.opacity = 0.92;
     } else if (isChaos) {
-      // Dimmer cool post-party chaos vibe
       const cool = easeOutCubic(invLerp(9.2, 9.8, t));
       scene.background.setRGB(lerp(0.05, 0.03, cool), lerp(0.025, 0.04, cool), lerp(0.095, 0.12, cool));
       scene.fog.color.copy(scene.background);
-      pinkRim.intensity = lerp(2.8, 0.9, cool);
-      goldPartyLight.intensity = lerp(2.4, 0.6, cool);
-      cyanPartyLight.intensity = lerp(1.6, 2.5, cool);
-      neonSign.material.opacity = lerp(0.92, 0.25, cool);
+      pinkRim.intensity = lerp(2.8, 0.9, cool); goldPartyLight.intensity = lerp(2.4, 0.6, cool);
+      cyanPartyLight.intensity = lerp(1.6, 2.5, cool); neonSign.material.opacity = lerp(0.92, 0.25, cool);
     } else if (isSolution) {
-      scene.background.setHex(0x090512);
-      scene.fog.color.setHex(0x090512);
-      pinkRim.intensity = 3.1;
-      goldPartyLight.intensity = 1.4;
-      cyanPartyLight.intensity = 1.8;
-      neonSign.material.opacity = 0.18;
+      scene.background.setHex(0x090512); scene.fog.color.setHex(0x090512);
+      pinkRim.intensity = 3.1; goldPartyLight.intensity = 1.4; cyanPartyLight.intensity = 1.8; neonSign.material.opacity = 0.18;
     } else {
-      // Scene 5: Grand Heroic Brand Reveal
-      scene.background.setHex(0x110516);
-      scene.fog.color.setHex(0x110516);
-      pinkRim.intensity = 3.8 + beatBounce * 1.2;
-      goldPartyLight.intensity = 2.8;
-      cyanPartyLight.intensity = 1.3;
-      neonSign.material.opacity = 0.65;
+      scene.background.setHex(0x110516); scene.fog.color.setHex(0x110516);
+      pinkRim.intensity = 3.8 + beatBounce * 1.2; goldPartyLight.intensity = 2.8; cyanPartyLight.intensity = 1.3; neonSign.material.opacity = 0.65;
     }
 
-    // 2. Update 3D Confetti
-    const confettiSpeedMult = isChaos ? 0.18 : (t >= 19.5 ? 0.52 : 1.0);
+    const cSpeed = isChaos ? 0.18 : (t >= 19.5 ? 0.52 : 1.0);
     confettiMeshes.forEach(c => {
       const u = c.userData;
-      const yCycle = ((u.y - t * u.fallSpeed * confettiSpeedMult + 12) % 10) - 1.5;
-      c.position.set(
-        u.x + Math.sin(t * u.swayFreq + u.phase) * u.swayAmp,
-        yCycle,
-        u.z
-      );
-      c.rotation.x = t * u.rotSpdX * confettiSpeedMult;
-      c.rotation.y = t * u.rotSpdY * confettiSpeedMult;
+      const yc = ((u.y - t * u.fallSpeed * cSpeed + 12) % 10) - 1.5;
+      c.position.set(u.x + Math.sin(t * u.swayFreq + u.phase) * u.swayAmp, yc, u.z);
+      c.rotation.x = t * u.rotSpdX * cSpeed; c.rotation.y = t * u.rotSpdY * cSpeed;
     });
 
-    // 3. Animate Stylized 3D Friends
     friends.forEach((f, idx) => {
       const u = f.userData;
       if (t < 9.2) {
-        // Celebrating & dancing!
-        const jump = Math.abs(Math.sin(t * 6.5 + idx * 1.1)) * (t > 4.5 ? 0.28 : 0.14);
-        f.position.y = -1.75 + jump;
+        f.visible = true;
+        f.position.y = -1.75 + Math.abs(Math.sin(t * 6.5 + idx * 1.1)) * (t > 4.5 ? 0.28 : 0.14);
         u.armL.rotation.z = -2.4 + Math.sin(t * 7 + idx) * 0.35;
         u.armR.rotation.z = 2.4 - Math.sin(t * 7 + idx) * 0.35;
-        u.armR.rotation.x = 0;
-        u.headGrp.rotation.x = Math.sin(t * 6.5 + idx) * 0.1;
-        u.headGrp.rotation.y = Math.sin(t * 2 + idx) * 0.15;
-        u.phone.visible = false;
-        f.visible = true;
+        u.armR.rotation.x = 0; u.headGrp.rotation.x = Math.sin(t * 6.5 + idx) * 0.1;
+        u.headGrp.rotation.y = Math.sin(t * 2 + idx) * 0.15; u.phone.visible = false;
       } else if (isChaos) {
-        // Standing still, looking down confused at phones!
-        f.position.y = -1.75;
-        u.armL.rotation.z = -0.25;
-        u.armR.rotation.z = 0.25;
-        u.armR.rotation.x = -0.95; // holding phone up
-        u.headGrp.rotation.x = 0.38; // looking down at screen
-        u.headGrp.rotation.y = Math.sin(t * 3.8 + idx * 2) * 0.22; // confused head shake
-        u.phone.visible = true;
-        f.visible = true;
+        f.visible = true; f.position.y = -1.75;
+        u.armL.rotation.z = -0.25; u.armR.rotation.z = 0.25; u.armR.rotation.x = -0.95;
+        u.headGrp.rotation.x = 0.38; u.headGrp.rotation.y = Math.sin(t * 3.8 + idx * 2) * 0.22; u.phone.visible = true;
       } else if (isSolution) {
         f.visible = false;
       } else {
-        // Scene 5: Friends cheering in the background!
         f.visible = true;
         f.position.y = -1.75 + Math.abs(Math.sin(t * 6 + idx)) * 0.2;
         u.armL.rotation.z = -2.5 + Math.sin(t * 8 + idx) * 0.25;
         u.armR.rotation.z = 2.5 - Math.sin(t * 8 + idx) * 0.25;
-        u.armR.rotation.x = 0;
-        u.headGrp.rotation.x = -0.05;
-        u.phone.visible = false;
+        u.armR.rotation.x = 0; u.headGrp.rotation.x = -0.05; u.phone.visible = false;
       }
     });
 
-    // 4. Camera + Erbi Choreography Across All 5 Scenes
-    let camX = 0, camY = 0.8, camZ = 8.2;
-    let lookX = 0, lookY = 0.4, lookZ = 0;
-
-    // Sparkles pulse
-    const spPulse = 0.85 + 0.22 * Math.sin(t * 7);
-    sp1.scale.setScalar(spPulse);
+    sp1.scale.setScalar(0.85 + 0.22 * Math.sin(t * 7));
     sp2.scale.setScalar(0.8 + 0.25 * Math.cos(t * 8));
     sp3.scale.setScalar(0.8 + 0.25 * Math.sin(t * 9 + 1));
 
-    // Reset HUD defaults
-    elNyBadge.style.opacity = "0";
-    elChaos.style.opacity = "0";
-    elIdea.style.opacity = "0";
-    elUiWrap.style.opacity = "0";
-    elBrand.style.opacity = "0";
-    elFlash.style.opacity = "0";
+    let camX = 0, camY = 0.8, camZ = 8.2, lookX = 0, lookY = 0.4, lookZ = 0;
 
-    // ----- SCENE 1: THE PARTY BEGINS (0.0s - 4.5s) -----
     if (t < 4.5) {
       const pCam = easeInOutCubic(invLerp(0, 4.5, t));
-      camX = lerp(-1.8, 0.25, pCam);
-      camY = lerp(2.5, 0.55, pCam);
-      camZ = lerp(12.2, 6.8, pCam);
-      lookY = lerp(1.4, 0.2, pCam);
-
-      // Erbi swoops in with excitement at 1.9s!
+      camX = lerp(-1.8, 0.25, pCam); camY = lerp(2.5, 0.55, pCam); camZ = lerp(12.2, 6.8, pCam); lookY = lerp(1.4, 0.2, pCam);
       const pEnter = easeOutBack(invLerp(1.85, 3.25, t));
       erbiRoot.visible = t > 1.75;
       erbiRoot.position.set(lerp(4.2, 0, pEnter), lerp(2.8, 0.2, pEnter) + Math.sin(t * 5) * 0.1, lerp(-3.5, 0.8, pEnter));
       erbiRoot.scale.setScalar(lerp(0.25, 1.0, clamp(invLerp(1.85, 2.9, t))));
       erbiBodyGrp.rotation.set(0, lerp(1.4, -0.1, pEnter), -0.07 + Math.sin(t * 4) * 0.05);
-      orbitRingGrp.rotation.z = 0.28 + t * 0.9;
-      orbitRingGrp.rotation.y = t * 1.4;
-
+      orbitRingGrp.rotation.z = 0.28 + t * 0.9; orbitRingGrp.rotation.y = t * 1.4;
       setFaceIfChanged("happy", blink, 0, 0.1);
-
-      const badgeOp = invLerp(0.4, 1.1, t) * (1 - invLerp(3.9, 4.5, t));
-      elNyBadge.style.opacity = badgeOp.toFixed(3);
-      elNyBadge.style.transform = `translateX(-50%) translateY(${lerp(-14, 0, easeOutCubic(invLerp(0.4, 1.1, t)))}px)`;
-    }
-
-    // ----- SCENE 2: THE FUN (4.5s - 9.2s) -----
-    else if (t < 9.2) {
-      const s2 = invLerp(4.5, 9.2, t);
-      const angle = (s2 - 0.5) * 1.15;
-      camX = Math.sin(angle) * 6.5;
-      camZ = Math.cos(angle) * 6.4;
-      camY = 0.55 + Math.sin(t * 2.2) * 0.35;
-      lookY = 0.25;
-
-      // Expressive Squash-and-Stretch Dancing!
-      const hop = Math.abs(Math.sin(t * 6.4));
-      const squash = 1 + (hop - 0.5) * 0.14;
+    } else if (t < 9.2) {
+      const angle = (invLerp(4.5, 9.2, t) - 0.5) * 1.15;
+      camX = Math.sin(angle) * 6.5; camZ = Math.cos(angle) * 6.4; camY = 0.55 + Math.sin(t * 2.2) * 0.35; lookY = 0.25;
+      const hop = Math.abs(Math.sin(t * 6.4)), sq = 1 + (hop - 0.5) * 0.14;
       erbiRoot.visible = true;
       erbiRoot.position.set(Math.sin(t * 3.2) * 0.42, 0.15 + hop * 0.52, 0.9);
-      erbiRoot.scale.set(1 / Math.sqrt(squash), squash, 1);
+      erbiRoot.scale.set(1 / Math.sqrt(sq), sq, 1);
       erbiBodyGrp.rotation.set(Math.sin(t * 6.4) * 0.12, Math.sin(t * 3.2) * 0.35, Math.sin(t * 6.4) * 0.16);
-      orbitRingGrp.rotation.y = t * 3.2;
-      orbitRingGrp.rotation.z = 0.28 + Math.sin(t * 5) * 0.2;
-
+      orbitRingGrp.rotation.y = t * 3.2; orbitRingGrp.rotation.z = 0.28 + Math.sin(t * 5) * 0.2;
       setFaceIfChanged(hop > 0.35 ? "dance" : "happy", 0, Math.sin(t * 3.2) * 0.4, 0);
-
-      // Brief beat flash on Scene 2 drop
-      if (t < 4.95) elFlash.style.opacity = ((1 - invLerp(4.5, 4.95, t)) * 0.55).toFixed(3);
-      elNyBadge.textContent = "🎉 CELEBRATE TOGETHER 🎉";
-      elNyBadge.style.opacity = (invLerp(4.7, 5.2, t) * (1 - invLerp(8.7, 9.2, t))).toFixed(3);
-      elNyBadge.style.transform = "translateX(-50%) translateY(0)";
-    }
-
-    // ----- SCENE 3: THE EXPENSE CHAOS + COMEDIC MOMENT (9.2s - 14.2s) -----
-    else if (t < 14.2) {
-      erbiRoot.visible = true;
-      erbiRoot.scale.setScalar(1.0);
-
+    } else if (t < 14.2) {
+      erbiRoot.visible = true; erbiRoot.scale.setScalar(1.0);
       if (t < 12.1) {
-        // Focus on confused friends + Erbi observing from the corner
         const p3 = easeOutCubic(invLerp(9.2, 10.2, t));
-        camX = lerp(0.5, 0, p3);
-        camY = lerp(0.7, 0.85, p3);
-        camZ = lerp(6.8, 7.6, p3);
-        lookY = 0.2;
-
+        camX = lerp(0.5, 0, p3); camY = lerp(0.7, 0.85, p3); camZ = lerp(6.8, 7.6, p3); lookY = 0.2;
         erbiRoot.position.set(0.95, -0.45 + Math.sin(t * 2.5) * 0.06, 1.8);
-        erbiBodyGrp.rotation.set(0, -0.48, -0.08);
-        orbitRingGrp.rotation.y = t * 0.6;
-
-        // Erbi glances back at friends in confusion
+        erbiBodyGrp.rotation.set(0, -0.48, -0.08); orbitRingGrp.rotation.y = t * 0.6;
         setFaceIfChanged("confused", blink, -0.8, 0.2);
-
-        // Show Chaos Bubbles Popping In
-        const chOp = invLerp(9.3, 9.75, t) * (1 - invLerp(11.75, 12.1, t));
-        elChaos.style.opacity = chOp.toFixed(3);
-        const times = [9.5, 10.0, 10.5, 11.0];
-        elCbs.forEach((cb, i) => {
-          const pop = easeOutBack(invLerp(times[i], times[i] + 0.35, t));
-          const bob = Math.sin(t * 4 + i) * 4;
-          cb.style.opacity = clamp(pop).toFixed(3);
-          cb.style.transform = `translateY(${bob}px) scale(${lerp(0.65, 1, pop)}) rotate(${(i % 2 === 0 ? -2 : 2)}deg)`;
-        });
       } else {
-        // COMEDIC PAUSE: Snap Zoom-in on Erbi turning directly to Camera! (12.1s - 14.2s)
         const zIn = easeOutCubic(invLerp(12.1, 12.75, t));
-        camX = lerp(0, 0, zIn);
-        camY = lerp(0.85, 0.2, zIn);
-        camZ = lerp(7.6, 4.75, zIn);
-        lookX = 0; lookY = 0.15; lookZ = 1.2;
-
+        camX = 0; camY = lerp(0.85, 0.2, zIn); camZ = lerp(7.6, 4.75, zIn); lookY = 0.15; lookZ = 1.2;
         erbiRoot.position.set(lerp(0.95, 0, zIn), lerp(-0.45, 0.15, zIn) + Math.sin(t * 4) * 0.05, lerp(1.8, 1.2, zIn));
-        // Turns head confidently toward camera!
         erbiBodyGrp.rotation.set(0.05, lerp(-0.48, 0.05, zIn), lerp(-0.08, -0.1, zIn));
         orbitRingGrp.rotation.y = t * 1.8;
-
-        const isWink = t >= 12.65;
-        setFaceIfChanged(isWink ? "wink" : "confused", 0, 0, 0);
-
-        const ideaP = easeOutBack(invLerp(12.65, 13.05, t));
-        const ideaFade = 1 - invLerp(13.9, 14.2, t);
-        elIdea.style.opacity = (clamp(ideaP) * ideaFade).toFixed(3);
-        elIdea.style.transform = `translateX(-50%) scale(${lerp(0.5, 1, ideaP)})`;
+        setFaceIfChanged(t >= 12.65 ? "wink" : "confused", 0, 0, 0);
       }
-    }
-
-    // ----- SCENE 4: THE SOLUTION (14.2s - 19.5s) -----
-    else if (t < 19.5) {
-      if (t < 14.55) elFlash.style.opacity = ((1 - invLerp(14.2, 14.55, t)) * 0.45).toFixed(3);
-
-      camX = 0; camY = 0.35; camZ = 7.4;
-      lookY = 0.25;
-
-      // Erbi floats proudly above the Erbium UI card as presenter!
+    } else if (t < 19.5) {
+      camX = 0; camY = 0.35; camZ = 7.4; lookY = 0.25;
       const p4 = easeOutCubic(invLerp(14.2, 14.9, t));
       erbiRoot.visible = true;
-      erbiRoot.position.set(lerp(0, 1.15, p4), lerp(0.15, 2.22, p4) + Math.sin(t * 4.2) * 0.08, 1.0);
+      erbiRoot.position.set(lerp(0, 1.05, p4), lerp(0.15, 2.32, p4) + Math.sin(t * 4.2) * 0.08, 1.0);
       erbiRoot.scale.setScalar(lerp(1.0, 0.56, p4));
       erbiBodyGrp.rotation.set(0.06, -0.22 + Math.sin(t * 2.5) * 0.1, -0.06);
       orbitRingGrp.rotation.y = t * 2.4;
-
       setFaceIfChanged(t > 17.1 ? "dance" : "happy", blink, -0.2, -0.35);
-
-      // Animate Sleek Erbium Expense-Splitting UI
-      const uiIn = easeOutCubic(invLerp(14.3, 15.0, t));
-      const uiOut = 1 - easeInOutCubic(invLerp(19.0, 19.5, t));
-      elUiWrap.style.opacity = (uiIn * uiOut).toFixed(3);
-
-      const tiltY = lerp(-16, 2, easeInOutCubic(invLerp(14.3, 19.0, t)));
-      elPhone.style.transform = `rotateY(${tiltY}deg) rotateX(${lerp(8, 0, uiIn)}deg) translateY(${lerp(36, 0, uiIn)}px) scale(${lerp(0.9, 1, uiIn) * lerp(0.92, 1, uiOut)})`;
-
-      // Rows slide in sequentially
-      const rowTimes = [14.9, 15.35, 15.8];
-      elRows.forEach((r, i) => {
-        const rp = easeOutCubic(invLerp(rowTimes[i], rowTimes[i] + 0.35, t));
-        r.style.opacity = rp.toFixed(3);
-        r.style.transform = `translateX(${lerp(-16, 0, rp)}px)`;
-      });
-
-      // Glowing Laser Scan Sweep (16.25s - 17.0s)
-      const scanP = invLerp(16.25, 17.0, t);
-      if (scanP > 0 && scanP < 1) {
-        elScan.style.opacity = Math.sin(scanP * Math.PI).toFixed(3);
-        elScan.style.top = (scanP * 100) + "%";
-      } else {
-        elScan.style.opacity = "0";
-      }
-
-      // Settlement Box + UPI Pill Reveal (16.95s+)
-      const setP = easeOutCubic(invLerp(16.95, 17.45, t));
-      elSettle.style.opacity = setP.toFixed(3);
-      elSettle.style.transform = `translateY(${lerp(14, 0, setP)}px)`;
-
-      const upiP = easeOutBack(invLerp(17.55, 18.05, t));
-      elUpiPill.style.opacity = clamp(upiP).toFixed(3);
-      elUpiPill.style.transform = `scale(${lerp(0.84, 1, upiP)})`;
-    }
-
-    // ----- SCENE 5: THE BRAND REVEAL (19.5s - 24.0s) -----
-    else {
-      const s5 = invLerp(19.5, 24.0, t);
-      if (t < 19.95) elFlash.style.opacity = ((1 - invLerp(19.5, 19.95, t)) * 0.65).toFixed(3);
-
-      // Slow cinematic push-in toward confident centered Erbi!
-      camX = 0;
-      camY = lerp(0.55, 0.25, easeOutCubic(s5));
-      camZ = lerp(8.1, 5.85, easeOutCubic(s5));
-      lookX = 0; lookY = 0.25; lookZ = 0;
-
+    } else {
+      const s5 = easeOutCubic(invLerp(19.5, 24.0, t));
+      camX = 0; camY = lerp(0.55, 0.25, s5); camZ = lerp(8.1, 5.85, s5); lookY = 0.25;
       const heroIn = easeOutBack(invLerp(19.5, 20.3, t));
       erbiRoot.visible = true;
       erbiRoot.position.set(0, 0.22 + Math.sin(t * 3.5) * 0.08, 0.6);
       erbiRoot.scale.setScalar(lerp(0.65, 1.08, heroIn));
       erbiBodyGrp.rotation.set(0.03, Math.sin(t * 1.6) * 0.14, -0.07);
-      orbitRingGrp.rotation.y = t * 2.1;
-      orbitRingGrp.rotation.z = 0.28;
-
+      orbitRingGrp.rotation.y = t * 2.1; orbitRingGrp.rotation.z = 0.28;
       setFaceIfChanged(t > 21.8 ? "happy" : "wink", blink, 0, 0);
-
-      // Typography Reveal
-      elBrand.style.opacity = "1";
-
-      // 19.8s: "THE PARTY ENDS. THE HISAB BEGINS."
-      const hP = easeOutCubic(invLerp(19.8, 20.45, t));
-      elHeadline.style.opacity = hP.toFixed(3);
-      elHeadline.style.transform = `translateY(${lerp(22, 0, hP)}px)`;
-
-      // 21.75s: "ERBIUM — Enjoy the party. Leave the splits to Erbium."
-      const lP = easeOutBack(invLerp(21.75, 22.45, t));
-      elLockup.style.opacity = clamp(lP).toFixed(3);
-      elLockup.style.transform = `translateY(${lerp(24, 0, lP)}px) scale(${lerp(0.92, 1, lP)})`;
     }
 
     camera.position.set(camX, camY, camZ);
     camera.lookAt(lookX, lookY, lookZ);
     renderer.render(scene, camera);
+    drawHud(t);
   }
 
   /* =========================================================
-     5. PLAYBACK LOOP & CONTROLS
+     6. VOICE STUDIO UI (LINE RECORDING + UPLOAD + AUTO-ADJUST)
+     ========================================================= */
+  const cueListEl = document.getElementById("cue-list");
+  const activeClipsBadge = document.getElementById("active-clips-badge");
+  const lineFileInput = document.getElementById("line-file-input");
+  const fullVoiceInput = document.getElementById("full-voice-input");
+  const fullVoiceName = document.getElementById("full-voice-name");
+  const fullVoiceInfo = document.getElementById("full-voice-info");
+
+  let uploadTargetCueId = null;
+  let micRecorder = null;
+  let micStream = null;
+  let recordingTarget = null; // cueId or "FULL"
+
+  function updateClipsBadge() {
+    if (audio.voiceMode === "full") {
+      activeClipsBadge.textContent = audio.processedFullBuffer
+        ? `Full track (${audio.processedFullBuffer.finalDur.toFixed(1)}s)`
+        : "No full track";
+    } else {
+      const count = Object.keys(audio.processedLineBuffers).length;
+      activeClipsBadge.textContent = `${count} / ${VOICE_CUES.length} lines ready`;
+    }
+  }
+
+  function renderCueCards() {
+    cueListEl.innerHTML = VOICE_CUES.map(c => {
+      const item = audio.processedLineBuffers[c.id];
+      const isRec = recordingTarget === c.id;
+      const meta = item ? `✓ ${item.finalDur.toFixed(1)}s (${item.rate.toFixed(2)}x)` : "";
+      return `
+        <div class="cue-card ${item ? "has-audio" : ""} ${isRec ? "is-rec" : ""}">
+          <div class="cue-top">
+            <span class="cue-role ${c.role}">${c.label}</span>
+            <span class="cue-time">${c.start.toFixed(1)}s – ${c.end.toFixed(1)}s</span>
+          </div>
+          <div class="cue-text">"${c.text}"</div>
+          <div class="cue-acts">
+            <button type="button" class="mini-btn ${isRec ? "rec-active" : ""}" data-rec="${c.id}">${isRec ? "⏹ Stop" : "🎙️ Rec"}</button>
+            <button type="button" class="mini-btn" data-up="${c.id}">📁 Upload</button>
+            ${item ? `<button type="button" class="mini-btn ok" data-prev="${c.id}">▶ Test</button>` : ""}
+            ${item ? `<button type="button" class="mini-btn del" data-clr="${c.id}">✕</button>` : ""}
+            ${meta ? `<span class="cue-meta">${meta}</span>` : ""}
+          </div>
+        </div>`;
+    }).join("");
+
+    cueListEl.querySelectorAll("[data-rec]").forEach(b => b.addEventListener("click", () => toggleMicRecord(b.dataset.rec)));
+    cueListEl.querySelectorAll("[data-up]").forEach(b => b.addEventListener("click", () => { uploadTargetCueId = b.dataset.up; lineFileInput.click(); }));
+    cueListEl.querySelectorAll("[data-prev]").forEach(b => b.addEventListener("click", () => audio.previewLine(b.dataset.prev)));
+    cueListEl.querySelectorAll("[data-clr]").forEach(b => b.addEventListener("click", () => {
+      delete audio.rawLineBuffers[b.dataset.clr];
+      audio.reprocessAll();
+      renderCueCards();
+      updateClipsBadge();
+    }));
+    updateClipsBadge();
+  }
+
+  async function toggleMicRecord(target) {
+    if (micRecorder && micRecorder.state === "recording") {
+      micRecorder.stop();
+      return;
+    }
+    try {
+      audio.init();
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      const chunks = [];
+      micRecorder = new MediaRecorder(micStream);
+      recordingTarget = target;
+      micRecorder.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      micRecorder.onstop = async () => {
+        const blob = new Blob(chunks, { type: micRecorder.mimeType || "audio/webm" });
+        micStream?.getTracks().forEach(tr => tr.stop());
+        micStream = null;
+        const finishedTarget = recordingTarget;
+        recordingTarget = null;
+        document.getElementById("btn-rec-full").textContent = "🎙️ Record Full 24s Live";
+        try {
+          const decoded = await audio.decodeBlobOrFile(blob);
+          if (finishedTarget === "FULL") {
+            audio.rawFullBuffer = decoded;
+            audio.reprocessAll();
+            fullVoiceName.textContent = "🎙️ Live Recorded Voiceover";
+            fullVoiceInfo.textContent = `Auto-adjusted: ${audio.processedFullBuffer.finalDur.toFixed(1)}s (${audio.processedFullBuffer.rate.toFixed(2)}x)`;
+          } else {
+            audio.rawLineBuffers[finishedTarget] = decoded;
+            audio.reprocessAll();
+          }
+        } catch (err) {
+          alert("Could not decode recorded audio. Please try again.");
+        }
+        renderCueCards();
+        updateClipsBadge();
+      };
+      micRecorder.start();
+      if (target === "FULL") {
+        document.getElementById("btn-rec-full").textContent = "⏹ Stop Recording";
+        startFromZero();
+      }
+      renderCueCards();
+    } catch (err) {
+      alert("Microphone access denied. Allow mic permission in Chrome to record directly, or use 📁 Upload!");
+    }
+  }
+
+  lineFileInput.addEventListener("change", async e => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f || !uploadTargetCueId) return;
+    try {
+      audio.rawLineBuffers[uploadTargetCueId] = await audio.decodeBlobOrFile(f);
+      audio.reprocessAll();
+      renderCueCards();
+    } catch {
+      alert("Unsupported audio format. Please upload MP3, WAV, or M4A.");
+    }
+  });
+
+  document.getElementById("full-voice-drop").addEventListener("click", () => fullVoiceInput.click());
+  fullVoiceInput.addEventListener("change", async e => {
+    const f = e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
+    try {
+      audio.rawFullBuffer = await audio.decodeBlobOrFile(f);
+      audio.reprocessAll();
+      fullVoiceName.textContent = "✓ " + f.name;
+      fullVoiceInfo.textContent = `Auto-adjusted: ${audio.processedFullBuffer.finalDur.toFixed(1)}s (${audio.processedFullBuffer.rate.toFixed(2)}x)`;
+      updateClipsBadge();
+    } catch {
+      alert("Could not load that audio file. Try MP3, WAV, or M4A.");
+    }
+  });
+
+  document.getElementById("btn-rec-full").addEventListener("click", () => toggleMicRecord("FULL"));
+  document.getElementById("btn-clear-full").addEventListener("click", () => {
+    audio.rawFullBuffer = null;
+    audio.reprocessAll();
+    fullVoiceName.textContent = "📁 Click to Upload Voiceover (.mp3 / .wav / .m4a)";
+    fullVoiceInfo.textContent = "Auto-trims silence, boosts clarity & auto-ducks music while you speak";
+    updateClipsBadge();
+  });
+
+  // Voice Mode Tabs
+  document.querySelectorAll("[data-vtab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      audio.voiceMode = btn.dataset.vtab;
+      document.querySelectorAll("[data-vtab]").forEach(b => b.classList.toggle("active", b === btn));
+      document.getElementById("tab-lines").style.display = audio.voiceMode === "lines" ? "block" : "none";
+      document.getElementById("tab-full").style.display = audio.voiceMode === "full" ? "block" : "none";
+      updateClipsBadge();
+    });
+  });
+
+  // Auto-Adjust Toggles & Sliders
+  const bindOpt = (id, key) => {
+    document.getElementById(id).addEventListener("change", e => {
+      audio.opts[key] = e.target.checked;
+      audio.reprocessAll();
+      renderCueCards();
+    });
+  };
+  bindOpt("opt-trim", "trim");
+  bindOpt("opt-fit", "fit");
+  bindOpt("opt-boost", "boost");
+  bindOpt("opt-duck", "duck");
+  bindOpt("opt-erbi-pitch", "erbiPitch");
+
+  document.getElementById("rng-voice-vol").addEventListener("input", e => {
+    const v = Number(e.target.value);
+    document.getElementById("val-voice-vol").textContent = v + "%";
+    audio.setVoiceVol(v / 100);
+  });
+  document.getElementById("rng-music-vol").addEventListener("input", e => {
+    const v = Number(e.target.value);
+    document.getElementById("val-music-vol").textContent = v + "%";
+    audio.setMusicVol(v / 100);
+  });
+  document.getElementById("rng-full-offset").addEventListener("input", e => {
+    audio.fullOffset = Number(e.target.value) / 10;
+    document.getElementById("val-full-offset").textContent = (audio.fullOffset >= 0 ? "+" : "") + audio.fullOffset.toFixed(1) + "s";
+  });
+
+  renderCueCards();
+
+  /* =========================================================
+     7. 1-CLICK HD VIDEO DOWNLOAD ENGINE (COMPOSITE CANVAS + AUDIO)
+     ========================================================= */
+  const exportCanvas = document.createElement("canvas");
+  exportCanvas.width = HUD_W;
+  exportCanvas.height = HUD_H;
+  const ectx = exportCanvas.getContext("2d");
+
+  const btnExportVideo = document.getElementById("btn-export-video");
+  const btnQuickDl = document.getElementById("btn-quick-dl");
+  const exportStatus = document.getElementById("export-status");
+  const exportOverlay = document.getElementById("export-overlay");
+  const exportOverlayTxt = document.getElementById("export-overlay-txt");
+  const btnCancelExport = document.getElementById("btn-cancel-export");
+
+  let isExporting = false;
+  let videoRecorder = null;
+  let exportCancelled = false;
+
+  function pickBestVideoMime() {
+    const list = [
+      { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4" },
+      { mime: "video/mp4", ext: "mp4" },
+      { mime: "video/webm;codecs=vp9,opus", ext: "webm" },
+      { mime: "video/webm;codecs=vp8,opus", ext: "webm" },
+      { mime: "video/webm", ext: "webm" }
+    ];
+    for (const item of list) {
+      if (window.MediaRecorder && MediaRecorder.isTypeSupported(item.mime)) return item;
+    }
+    return { mime: "", ext: "webm" };
+  }
+
+  function startVideoExport() {
+    if (isExporting) return;
+    if (!window.MediaRecorder || !exportCanvas.captureStream) {
+      alert("Your browser does not support built-in video export. Open this page in Chrome/Edge on laptop or Android!");
+      return;
+    }
+
+    audio.init();
+    audio.reprocessAll();
+    const audioStream = audio.getExportAudioStream();
+    const videoStream = exportCanvas.captureStream(30);
+    const combined = new MediaStream([
+      ...videoStream.getVideoTracks(),
+      ...(audioStream ? audioStream.getAudioTracks() : [])
+    ]);
+
+    const fmt = pickBestVideoMime();
+    const chunks = [];
+    exportCancelled = false;
+
+    try {
+      videoRecorder = new MediaRecorder(combined, {
+        ...(fmt.mime ? { mimeType: fmt.mime } : {}),
+        videoBitsPerSecond: 6_500_000,
+        audioBitsPerSecond: 192_000
+      });
+    } catch {
+      videoRecorder = new MediaRecorder(combined);
+    }
+
+    videoRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+    videoRecorder.onstop = () => {
+      isExporting = false;
+      exportOverlay.classList.remove("show");
+      btnExportVideo.disabled = false;
+      btnQuickDl.disabled = false;
+      btnExportVideo.textContent = "⬇ Download 9:16 HD Video (With Voice & Music)";
+
+      if (exportCancelled) {
+        exportStatus.textContent = "Export cancelled.";
+        return;
+      }
+
+      const blob = new Blob(chunks, { type: fmt.mime || "video/webm" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Erbium-NewYear-Reel.${fmt.ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      exportStatus.textContent = `✓ Downloaded Erbium-NewYear-Reel.${fmt.ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
+    };
+
+    isExporting = true;
+    btnExportVideo.disabled = true;
+    btnQuickDl.disabled = true;
+    btnExportVideo.textContent = "🎬 Rendering 24s HD Reel…";
+    exportOverlay.classList.add("show");
+    exportStatus.textContent = "Keep this tab open for 24s while rendering…";
+
+    // Render frame 0 before starting recorder
+    renderTimeline(0);
+    ectx.drawImage(glCanvas, 0, 0, HUD_W, HUD_H);
+    ectx.drawImage(hudCanvas, 0, 0, HUD_W, HUD_H);
+
+    videoRecorder.start(250);
+    startFromZero();
+  }
+
+  btnExportVideo.addEventListener("click", startVideoExport);
+  btnQuickDl.addEventListener("click", startVideoExport);
+  btnCancelExport.addEventListener("click", () => {
+    exportCancelled = true;
+    playing = false;
+    audio.stopVoices();
+    if (videoRecorder && videoRecorder.state !== "inactive") videoRecorder.stop();
+  });
+
+  /* =========================================================
+     8. PLAYBACK LOOP & CONTROLS
      ========================================================= */
   let playing = false;
   let elapsed = 0;
@@ -1820,6 +2208,7 @@
   const btnPause = document.getElementById("btn-pause");
   const btnMute = document.getElementById("btn-mute");
   const btnClean = document.getElementById("btn-clean");
+  const studioPanel = document.getElementById("studio-panel");
   const progTrack = document.getElementById("prog-track");
   const progFill = document.getElementById("prog-fill");
   const timeReadout = document.getElementById("time-readout");
@@ -1831,12 +2220,14 @@
   }
 
   function startFromZero() {
-    sfx.init();
-    sfx.reset();
+    audio.init();
+    audio.reset();
+    audio.reprocessAll();
     elapsed = 0;
     playing = true;
     lastNow = performance.now();
     startGate.classList.add("hidden");
+    audio.scheduleVoicesFrom(0);
     syncHudBar();
   }
 
@@ -1844,37 +2235,57 @@
   btnReplay.addEventListener("click", startFromZero);
 
   btnPause.addEventListener("click", () => {
-    sfx.init();
+    if (isExporting) return;
+    audio.init();
     if (elapsed >= DURATION) return startFromZero();
     playing = !playing;
     lastNow = performance.now();
+    if (playing) {
+      startGate.classList.add("hidden");
+      audio.scheduleVoicesFrom(elapsed);
+    } else {
+      audio.stopVoices();
+    }
     syncHudBar();
   });
 
   btnMute.addEventListener("click", () => {
-    sfx.init();
-    sfx.setMuted(!sfx.muted);
-    btnMute.textContent = sfx.muted ? "🔇 Muted" : "🔊 Sound";
+    audio.init();
+    audio.setMuted(!audio.muted);
+    btnMute.textContent = audio.muted ? "🔇 Muted" : "🔊 Sound";
   });
 
   btnClean.addEventListener("click", () => document.body.classList.toggle("clean-mode"));
+  document.getElementById("btn-open-studio").addEventListener("click", () => studioPanel.classList.toggle("mobile-open"));
+  document.getElementById("btn-close-studio").addEventListener("click", () => studioPanel.classList.remove("mobile-open"));
+
   window.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") return;
     if (e.key.toLowerCase() === "h") document.body.classList.toggle("clean-mode");
     if (e.code === "Space") { e.preventDefault(); btnPause.click(); }
-    if (e.key.toLowerCase() === "r") startFromZero();
+    if (e.key.toLowerCase() === "r" && !isExporting) startFromZero();
   });
 
   progTrack.addEventListener("click", e => {
+    if (isExporting) return;
     const r = progTrack.getBoundingClientRect();
     elapsed = clamp((e.clientX - r.left) / r.width) * DURATION;
-    sfx.reset();
+    audio.reset();
+    if (playing) audio.scheduleVoicesFrom(elapsed);
     renderTimeline(elapsed);
     syncHudBar();
   });
 
-  // Initial poster frame before Play
+  // Render crisp poster frame once fonts load
   drawErbiFace("happy", 0, 0, 0);
   renderTimeline(3.4);
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(() => {
+      drawNeonSign();
+      lastFaceKey = "";
+      renderTimeline(playing ? elapsed : 3.4);
+    });
+  }
 
   function loop(now) {
     requestAnimationFrame(loop);
@@ -1882,12 +2293,28 @@
     const dt = Math.min((now - lastNow) / 1000, 0.05);
     lastNow = now;
     elapsed += dt;
+
     if (elapsed >= DURATION) {
       elapsed = DURATION;
       playing = false;
+      audio.stopVoices();
     }
-    sfx.update(elapsed);
+
+    audio.update(elapsed);
     renderTimeline(elapsed);
+
+    if (isExporting) {
+      ectx.drawImage(glCanvas, 0, 0, HUD_W, HUD_H);
+      ectx.drawImage(hudCanvas, 0, 0, HUD_W, HUD_H);
+      const pct = Math.min(100, Math.round((elapsed / DURATION) * 100));
+      exportOverlayTxt.textContent = `Rendering HD Reel ${pct}%`;
+      if (elapsed >= DURATION && videoRecorder && videoRecorder.state === "recording") {
+        setTimeout(() => {
+          if (videoRecorder && videoRecorder.state === "recording") videoRecorder.stop();
+        }, 180);
+      }
+    }
+
     syncHudBar();
   }
   requestAnimationFrame(loop);
