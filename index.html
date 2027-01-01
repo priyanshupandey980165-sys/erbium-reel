@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Erbium — 3D Reel Studio (Voice + Export)</title>
+  <title>Erbium — 3D Reel Studio (Auto-Sync Voice + Export)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700&family=JetBrains+Mono:wght@600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
@@ -33,7 +33,6 @@
       user-select: none;
     }
 
-    /* Main Workspace Layout */
     #workspace {
       width: 100%;
       height: 100%;
@@ -44,10 +43,7 @@
       padding: 14px 16px 66px;
     }
 
-    body.clean-mode #workspace {
-      padding: 0;
-      gap: 0;
-    }
+    body.clean-mode #workspace { padding: 0; gap: 0; }
 
     /* 9:16 Vertical Preview Stage */
     #stage {
@@ -77,10 +73,8 @@
       height: 100%;
       display: block;
     }
-
     #hud-canvas { pointer-events: none; z-index: 5; }
 
-    /* Start Gate inside Stage */
     #start-gate {
       position: absolute;
       inset: 0;
@@ -113,9 +107,8 @@
     }
     #play-start-btn:hover { transform: scale(1.04); }
     #play-start-btn:active { transform: scale(0.97); }
-    .start-hint { font-size: 11.5px; color: rgba(255, 255, 255, 0.72); line-height: 1.5; }
+    .start-hint { font-size: 11.5px; color: rgba(255, 255, 255, 0.74); line-height: 1.5; }
 
-    /* Export Progress Pill inside Stage (Not captured in video) */
     #export-overlay {
       position: absolute;
       top: 14px;
@@ -154,9 +147,9 @@
 
     /* Right Side: Voice & Export Studio Panel */
     #studio-panel {
-      width: 400px;
+      width: 410px;
       max-width: 100%;
-      height: min(calc(100vh - 86px), 760px);
+      height: min(calc(100vh - 86px), 780px);
       background: var(--panel);
       border: 1.5px solid var(--line);
       border-radius: 22px;
@@ -165,11 +158,10 @@
       overflow: hidden;
       box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
     }
-
     body.clean-mode #studio-panel { display: none !important; }
 
     .st-head {
-      padding: 14px 16px 12px;
+      padding: 13px 16px 11px;
       border-bottom: 1px solid var(--line);
       display: flex;
       align-items: center;
@@ -177,25 +169,14 @@
       gap: 10px;
       background: linear-gradient(180deg, rgba(255, 46, 99, 0.1), transparent);
     }
-    .st-head h2 {
-      font-family: "Sora", sans-serif;
-      font-size: 15px;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
+    .st-head h2 { font-family: "Sora", sans-serif; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; }
     .st-head small { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; }
     #btn-close-studio {
-      display: none;
-      width: 30px; height: 30px; border-radius: 50%;
+      display: none; width: 30px; height: 30px; border-radius: 50%;
       border: 1px solid var(--line); background: transparent; color: #fff; cursor: pointer; font-weight: 700;
     }
 
-    .st-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      padding: 10px 14px 0;
-    }
+    .st-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 10px 14px 0; }
     .st-tab {
       border: 1px solid var(--line);
       background: rgba(255, 255, 255, 0.04);
@@ -206,7 +187,6 @@
       font-size: 11.5px;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.16s ease;
     }
     .st-tab.active {
       background: linear-gradient(135deg, rgba(255, 46, 99, 0.25), rgba(255, 107, 157, 0.14));
@@ -217,10 +197,10 @@
     .st-body {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 14px 16px;
+      padding: 11px 14px 16px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
       scrollbar-width: thin;
       scrollbar-color: rgba(255, 92, 138, 0.35) transparent;
     }
@@ -236,7 +216,7 @@
       font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.09em;
+      letter-spacing: 0.08em;
       color: #ff8fb1;
       margin-bottom: 8px;
       display: flex;
@@ -244,12 +224,7 @@
       justify-content: space-between;
     }
 
-    /* Auto-Adjust Toggle Pills */
-    .toggle-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
+    .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .tog-chip {
       display: flex;
       align-items: center;
@@ -260,25 +235,29 @@
       background: rgba(255, 255, 255, 0.03);
       font-size: 11px;
       font-weight: 600;
-      color: rgba(255, 255, 255, 0.88);
+      color: rgba(255, 255, 255, 0.9);
       cursor: pointer;
+    }
+    .tog-chip.hi {
+      grid-column: span 2;
+      border-color: rgba(46, 229, 157, 0.45);
+      background: rgba(46, 229, 157, 0.08);
+      color: #d6ffef;
     }
     .tog-chip input { accent-color: var(--pink); width: 14px; height: 14px; cursor: pointer; }
 
-    /* Sliders */
     .slider-row {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 8px;
+      margin-top: 7px;
       font-size: 11px;
       color: var(--muted);
     }
-    .slider-row span:first-child { width: 78px; flex-shrink: 0; font-weight: 600; color: #fff; }
+    .slider-row span:first-child { width: 82px; flex-shrink: 0; font-weight: 600; color: #fff; }
     .slider-row input[type="range"] { flex: 1; accent-color: var(--pink); cursor: pointer; }
-    .slider-row b { width: 38px; text-align: right; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: #ffd6e6; }
+    .slider-row b { width: 42px; text-align: right; font-family: "JetBrains Mono", monospace; font-size: 10.5px; color: #ffd6e6; }
 
-    /* Line-by-Line Cue Cards */
     .cue-list { display: flex; flex-direction: column; gap: 7px; }
     .cue-card {
       padding: 9px 10px;
@@ -287,21 +266,10 @@
       border: 1px solid var(--line);
       transition: border-color 0.16s ease, background 0.16s ease;
     }
-    .cue-card.has-audio {
-      border-color: rgba(46, 229, 157, 0.42);
-      background: rgba(46, 229, 157, 0.055);
-    }
-    .cue-card.is-rec {
-      border-color: #ff2e63;
-      background: rgba(255, 46, 99, 0.14);
-    }
-    .cue-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 4px;
-    }
+    .cue-card.has-audio { border-color: rgba(46, 229, 157, 0.42); background: rgba(46, 229, 157, 0.055); }
+    .cue-card.is-rec { border-color: #ff2e63; background: rgba(255, 46, 99, 0.14); }
+    .cue-card.is-speaking { border-color: #ffd166; box-shadow: 0 0 0 1px rgba(255, 209, 102, 0.4); }
+    .cue-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
     .cue-role {
       font-family: "Sora", sans-serif;
       font-size: 10px;
@@ -313,23 +281,9 @@
     }
     .cue-role.erbi { background: rgba(255, 46, 99, 0.24); color: #ff8fb1; }
     .cue-role.narrator { background: rgba(76, 201, 240, 0.2); color: #8be2ff; }
-    .cue-time {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 10px;
-      color: var(--muted);
-    }
-    .cue-text {
-      font-size: 11.5px;
-      line-height: 1.38;
-      color: rgba(255, 255, 255, 0.92);
-      margin-bottom: 7px;
-    }
-    .cue-acts {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
-    }
+    .cue-time { font-family: "JetBrains Mono", monospace; font-size: 10px; color: var(--muted); }
+    .cue-text { font-size: 11.5px; line-height: 1.38; color: rgba(255, 255, 255, 0.92); margin-bottom: 7px; }
+    .cue-acts { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
     .mini-btn {
       border: 1px solid rgba(255, 255, 255, 0.16);
       background: rgba(255, 255, 255, 0.06);
@@ -345,14 +299,8 @@
     .mini-btn.rec-active { background: #ff2e63; border-color: #ff2e63; }
     .mini-btn.ok { border-color: rgba(46, 229, 157, 0.5); color: var(--mint); }
     .mini-btn.del { color: #ff8fa3; }
-    .cue-meta {
-      margin-left: auto;
-      font-family: "JetBrains Mono", monospace;
-      font-size: 9.5px;
-      color: var(--mint);
-    }
+    .cue-meta { margin-left: auto; font-family: "JetBrains Mono", monospace; font-size: 9.5px; color: var(--mint); }
 
-    /* Full Track Upload Zone */
     .upload-drop {
       border: 1.5px dashed rgba(255, 92, 138, 0.5);
       border-radius: 14px;
@@ -366,12 +314,12 @@
     .upload-drop small { display: block; font-size: 11px; color: var(--muted); }
 
     .st-foot {
-      padding: 12px 14px;
+      padding: 11px 14px;
       border-top: 1px solid var(--line);
       background: rgba(0, 0, 0, 0.28);
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 6px;
     }
     .export-btn {
       width: 100%;
@@ -389,12 +337,7 @@
     }
     .export-btn:hover { transform: translateY(-1px); }
     .export-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
-    .export-status {
-      font-size: 10.5px;
-      text-align: center;
-      color: var(--muted);
-      min-height: 15px;
-    }
+    .export-status { font-size: 10.5px; text-align: center; color: var(--muted); min-height: 15px; }
 
     /* Bottom Playback Bar */
     #controls {
@@ -434,26 +377,16 @@
       font-family: "JetBrains Mono", monospace;
       font-size: 11px;
       color: #ffd6e6;
-      min-width: 74px;
+      min-width: 78px;
       text-align: center;
     }
     #prog-track {
-      width: 92px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.15);
-      overflow: hidden;
-      cursor: pointer;
+      width: 92px; height: 5px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.15); overflow: hidden; cursor: pointer;
     }
-    #prog-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #ff2e63, #ffd166);
-    }
-
+    #prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff2e63, #ffd166); }
     #btn-open-studio { display: none; }
 
-    /* Mobile / Narrow Screen Drawer Mode */
     @media (max-width: 920px) {
       #btn-open-studio { display: inline-flex; }
       #btn-close-studio { display: grid; place-items: center; }
@@ -488,16 +421,16 @@
 
       <div id="start-gate">
         <button id="play-start-btn" type="button">▶ PLAY 3D REEL (WITH SOUND)</button>
-        <div class="start-hint">9:16 Vertical · 24s Commercial<br />Upload/Record Voice in Studio &amp; Download HD Video in 1 Click</div>
+        <div class="start-hint">9:16 Vertical · Dynamic Voice-Synced Commercial<br />Zero overlap · Natural 1.0x voice speed · 1-Click HD Export</div>
       </div>
     </div>
 
-    <!-- Voice + Auto-Adjust + Video Export Studio -->
+    <!-- Right Side Studio Panel -->
     <aside id="studio-panel" aria-label="Voice and Export Studio">
       <div class="st-head">
         <div>
           <h2>🎙️ Voice &amp; Export Studio</h2>
-          <small>Auto-trim, auto-fit speed, music ducking &amp; HD download</small>
+          <small>Auto-syncs scenes to your voice · Zero overlap · Natural speed</small>
         </div>
         <button id="btn-close-studio" type="button" aria-label="Close Studio">✕</button>
       </div>
@@ -508,20 +441,24 @@
       </div>
 
       <div class="st-body">
-        <!-- Smart Auto-Adjust Controls -->
         <div class="st-box">
           <div class="st-box-title">
-            <span>✨ Voice Auto-Adjust</span>
-            <span id="active-clips-badge" style="color:var(--mint);">0 clips ready</span>
+            <span>✨ Smart Sync &amp; Audio</span>
+            <span id="active-clips-badge" style="color:var(--mint);">0 / 10 lines · 24.0s</span>
           </div>
           <div class="toggle-grid">
-            <label class="tog-chip"><input type="checkbox" id="opt-trim" checked /> Auto-Trim Silence</label>
-            <label class="tog-chip"><input type="checkbox" id="opt-fit" checked /> Auto-Fit Timing</label>
+            <label class="tog-chip hi"><input type="checkbox" id="opt-sync-video" checked /> 🎬 Auto-Sync Video to Voice (Zero Overlap · Natural Speed)</label>
+            <label class="tog-chip"><input type="checkbox" id="opt-trim" checked /> Smart Silence Trim</label>
             <label class="tog-chip"><input type="checkbox" id="opt-boost" checked /> Studio Clarity Boost</label>
             <label class="tog-chip"><input type="checkbox" id="opt-duck" checked /> Auto Music Duck</label>
-            <label class="tog-chip" style="grid-column:span 2;"><input type="checkbox" id="opt-erbi-pitch" checked /> ✨ Cute Erbi Mascot Pitch (+12% on Erbi lines)</label>
+            <label class="tog-chip"><input type="checkbox" id="opt-erbi-pitch" /> Cute Erbi (+7%)</label>
           </div>
 
+          <div class="slider-row">
+            <span>Voice Speed</span>
+            <input type="range" id="rng-voice-speed" min="90" max="125" value="100" />
+            <b id="val-voice-speed">1.00x</b>
+          </div>
           <div class="slider-row">
             <span>Voice Vol</span>
             <input type="range" id="rng-voice-vol" min="0" max="180" value="115" />
@@ -529,12 +466,12 @@
           </div>
           <div class="slider-row">
             <span>Music Vol</span>
-            <input type="range" id="rng-music-vol" min="0" max="120" value="72" />
-            <b id="val-music-vol">72%</b>
+            <input type="range" id="rng-music-vol" min="0" max="120" value="70" />
+            <b id="val-music-vol">70%</b>
           </div>
         </div>
 
-        <!-- TAB 1: Line-by-Line Mic Record / Upload -->
+        <!-- TAB 1: Line-by-Line -->
         <div id="tab-lines">
           <div class="cue-list" id="cue-list"></div>
         </div>
@@ -542,14 +479,14 @@
         <!-- TAB 2: Single Full Voice Track -->
         <div id="tab-full" style="display:none;">
           <div class="st-box">
-            <div class="st-box-title"><span>Upload Full 24s Voiceover</span></div>
+            <div class="st-box-title"><span>Upload Full Voiceover</span></div>
             <input type="file" id="full-voice-input" accept="audio/*,video/*" hidden />
             <div class="upload-drop" id="full-voice-drop">
               <b id="full-voice-name">📁 Click to Upload Voiceover (.mp3 / .wav / .m4a)</b>
-              <small id="full-voice-info">Auto-trims silence, boosts clarity &amp; auto-ducks music while you speak</small>
+              <small id="full-voice-info">Plays at natural 1.0x speed &amp; stretches video to match your track length</small>
             </div>
             <div style="display:flex;gap:6px;margin-top:9px;">
-              <button class="mini-btn" id="btn-rec-full" type="button" style="flex:1;padding:7px;">🎙️ Record Full 24s Live</button>
+              <button class="mini-btn" id="btn-rec-full" type="button" style="flex:1;padding:7px;">🎙️ Record Full Reel Live</button>
               <button class="mini-btn del" id="btn-clear-full" type="button" style="padding:7px 11px;">✕ Clear</button>
             </div>
             <div class="slider-row" style="margin-top:11px;">
@@ -568,7 +505,7 @@
     </aside>
   </div>
 
-  <!-- Bottom Playback Controls -->
+  <!-- Bottom Playback Bar -->
   <div id="controls">
     <button class="ctrl-btn" id="btn-replay" type="button">↺ Replay</button>
     <button class="ctrl-btn" id="btn-pause" type="button">▶ Play</button>
@@ -584,12 +521,11 @@
 
 <script>
 (() => {
-  const DURATION = 24.0;
   const HUD_W = 720, HUD_H = 1280;
 
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const lerp = (a, b, t) => a + (b - a) * t;
-  const invLerp = (a, b, v) => clamp((v - a) / (b - a));
+  const invLerp = (a, b, v) => (b <= a ? 1 : clamp((v - a) / (b - a)));
   const easeOutCubic = t => 1 - Math.pow(1 - clamp(t), 3);
   const easeInOutCubic = t => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const easeOutBack = t => {
@@ -598,23 +534,77 @@
   };
 
   /* =========================================================
-     1. SCRIPT CUES (EXACT 24s TIMING — ERBI + OTHER PERSON)
+     1. SCRIPT CUES + DYNAMIC ZERO-OVERLAP TIMELINE PLANNER
      ========================================================= */
   const VOICE_CUES = [
-    { id: "c1", role: "narrator", label: "Other Person", start: 0.0,  end: 2.35, text: "Naya saal, lights, aur friends ke saath crazy house party!" },
-    { id: "c2", role: "erbi",     label: "Erbi",         start: 2.45, end: 4.35, text: "Woohoo! Party mein main bhi aa gaya!" },
-    { id: "c3", role: "narrator", label: "Other Person", start: 4.5,  end: 7.0,  text: "Music full loud hai aur vibe ekdum peak par!" },
-    { id: "c4", role: "erbi",     label: "Erbi",         start: 7.05, end: 9.05, text: "Haha, come on guys, let's dance!" },
-    { id: "c5", role: "narrator", label: "Other Person", start: 9.25, end: 12.05,text: "Arre party khatam… food ₹2,400, decor ₹1,600, venue ₹6,000 — hisab kaun karega?!" },
-    { id: "c6", role: "erbi",     label: "Erbi",         start: 12.6, end: 14.15,text: "Ruko ruko… Erbi hai na!" },
-    { id: "c7", role: "erbi",     label: "Erbi",         start: 14.3, end: 17.0, text: "Bas saare bills Erbium par daalo — auto-split turant ready!" },
-    { id: "c8", role: "erbi",     label: "Erbi",         start: 17.1, end: 19.35,text: "Kisko kitna dena hai clear, aur ek tap mein UPI settle!" },
-    { id: "c9", role: "narrator", label: "Other Person", start: 19.8, end: 21.65,text: "The party ends. The hisab begins." },
-    { id: "c10",role: "narrator", label: "Other Person", start: 21.8, end: 23.85,text: "Enjoy the party. Leave the splits to Erbium." }
+    { id: "c1",  role: "narrator", label: "Other Person", defDur: 2.15, text: "Naya saal, lights, aur friends ke saath crazy house party!" },
+    { id: "c2",  role: "erbi",     label: "Erbi",         defDur: 1.80, text: "Woohoo! Party mein main bhi aa gaya!" },
+    { id: "c3",  role: "narrator", label: "Other Person", defDur: 2.25, text: "Music full loud hai aur vibe ekdum peak par!" },
+    { id: "c4",  role: "erbi",     label: "Erbi",         defDur: 1.90, text: "Haha, come on guys, let's dance!" },
+    { id: "c5",  role: "narrator", label: "Other Person", defDur: 2.65, text: "Arre party khatam… food ₹2,400, decor ₹1,600, venue ₹6,000 — hisab kaun karega?!" },
+    { id: "c6",  role: "erbi",     label: "Erbi",         defDur: 1.50, text: "Ruko ruko… Erbi hai na!" },
+    { id: "c7",  role: "erbi",     label: "Erbi",         defDur: 2.50, text: "Bas saare bills Erbium par daalo — auto-split turant ready!" },
+    { id: "c8",  role: "erbi",     label: "Erbi",         defDur: 2.10, text: "Kisko kitna dena hai clear, aur ek tap mein UPI settle!" },
+    { id: "c9",  role: "narrator", label: "Other Person", defDur: 1.65, text: "The party ends. The hisab begins." },
+    { id: "c10", role: "narrator", label: "Other Person", defDur: 1.95, text: "Enjoy the party. Leave the splits to Erbium." }
   ];
 
+  // Dynamic Schedule Object (Recalculated whenever any voice is added/changed)
+  let S = {
+    s1: 0, s2: 4.5, s3: 9.2, s3Zoom: 12.1, s4: 14.2, s4ScanStart: 16.25, s4ScanEnd: 17.0, s5: 19.5, total: 24.0,
+    erbiEnterStart: 1.85, erbiEnterEnd: 3.25,
+    cues: {}
+  };
+
   /* =========================================================
-     2. UNIFIED AUDIO ENGINE (PARTY MUSIC + VOICE AUTO-ADJUST + EXPORT BUS)
+     2. SIMPLE INDEXEDDB AUTO-SAVE (SO RECORDINGS SURVIVE REFRESH)
+     ========================================================= */
+  const DB_NAME = "erbium-reel-voices-v2";
+  const STORE_NAME = "clips";
+  function openClipDB() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) return reject();
+      const req = indexedDB.open(DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(STORE_NAME)) req.result.createObjectStore(STORE_NAME);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  async function saveClipBlob(key, blob) {
+    try {
+      const db = await openClipDB();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).put(blob, key);
+    } catch {}
+  }
+  async function deleteClipBlob(key) {
+    try {
+      const db = await openClipDB();
+      const tx = db.transaction(STORE_NAME, "readwrite");
+      tx.objectStore(STORE_NAME).delete(key);
+    } catch {}
+  }
+  async function loadAllSavedBlobs() {
+    try {
+      const db = await openClipDB();
+      return await new Promise(resolve => {
+        const out = {};
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).openCursor();
+        req.onsuccess = () => {
+          const cur = req.result;
+          if (cur) { out[cur.key] = cur.value; cur.continue(); }
+          else resolve(out);
+        };
+        req.onerror = () => resolve(out);
+      });
+    } catch { return {}; }
+  }
+
+  /* =========================================================
+     3. UNIFIED AUDIO STUDIO (NATURAL SPEED + SMART RMS TRIM + ZERO OVERLAP)
      ========================================================= */
   class AudioStudio {
     constructor() {
@@ -627,13 +617,14 @@
       this.mediaDest = null;
       this.muted = false;
 
-      this.musicVol = 0.72;
+      this.musicVol = 0.70;
       this.voiceVol = 1.15;
+      this.baseSpeed = 1.00;
       this.voiceMode = "lines"; // "lines" | "full"
-      this.opts = { trim: true, fit: true, boost: true, duck: true, erbiPitch: true };
+      this.opts = { syncVideo: true, trim: true, boost: true, duck: true, erbiPitch: false };
 
-      this.rawLineBuffers = {};       // cueId -> raw AudioBuffer
-      this.processedLineBuffers = {}; // cueId -> processed { buffer, rate }
+      this.rawLineBuffers = {};
+      this.processedLineBuffers = {};
       this.rawFullBuffer = null;
       this.processedFullBuffer = null;
       this.fullOffset = 0;
@@ -655,31 +646,28 @@
       this.master = this.ctx.createGain();
       this.master.gain.value = 1.0;
 
-      // Speakers + Video Recorder Export Stream
       this.mediaDest = this.ctx.createMediaStreamDestination();
       this.master.connect(this.ctx.destination);
       this.master.connect(this.mediaDest);
 
-      // Music Bus (with smooth Auto-Ducking)
       this.musicBus = this.ctx.createGain();
       this.musicBus.gain.value = this.musicVol;
       this.musicBus.connect(this.master);
 
-      // Studio Voice Chain: High-pass -> Clarity EQ -> Compressor -> Gain -> Analyser
       this.hp = this.ctx.createBiquadFilter();
       this.hp.type = "highpass";
-      this.hp.frequency.value = 85;
+      this.hp.frequency.value = 95;
 
       this.eq = this.ctx.createBiquadFilter();
       this.eq.type = "peaking";
       this.eq.frequency.value = 3100;
       this.eq.Q.value = 1.1;
-      this.eq.gain.value = 4.2;
+      this.eq.gain.value = 3.8;
 
       this.comp = this.ctx.createDynamicsCompressor();
       this.comp.threshold.value = -18;
       this.comp.knee.value = 16;
-      this.comp.ratio.value = 4.5;
+      this.comp.ratio.value = 4.0;
       this.comp.attack.value = 0.005;
       this.comp.release.value = 0.14;
 
@@ -701,59 +689,71 @@
 
     applyClarityToggle() {
       if (!this.ctx) return;
-      this.eq.gain.value = this.opts.boost ? 4.2 : 0;
-      this.hp.frequency.value = this.opts.boost ? 85 : 20;
-      this.comp.ratio.value = this.opts.boost ? 4.5 : 1.0;
+      this.eq.gain.value = this.opts.boost ? 3.8 : 0;
+      this.hp.frequency.value = this.opts.boost ? 95 : 20;
+      this.comp.ratio.value = this.opts.boost ? 4.0 : 1.0;
     }
 
     setMuted(m) {
       this.muted = m;
       if (this.master) this.master.gain.value = m ? 0 : 1.0;
     }
-
     setMusicVol(v) {
       this.musicVol = v;
       if (this.musicBus && this.ctx) this.musicBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
     }
-
     setVoiceVol(v) {
       this.voiceVol = v;
       if (this.voiceBus && this.ctx) this.voiceBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05);
     }
-
     getExportAudioStream() {
       this.init();
       return this.mediaDest ? this.mediaDest.stream : null;
     }
 
-    /* Auto-Trim Silence & Auto-Normalize PCM AudioBuffer */
+    /* Smart RMS Silence Trimmer (ignores laptop fan hum + normalizes peak) */
     processBuffer(rawBuf) {
       if (!rawBuf || !this.ctx) return rawBuf;
       const sr = rawBuf.sampleRate;
       const chCount = rawBuf.numberOfChannels;
       const len = rawBuf.length;
 
+      // Measure peak first so threshold adapts to room noise
+      let globalPeak = 0;
+      const ch0 = rawBuf.getChannelData(0);
+      for (let i = 0; i < len; i += 4) {
+        const a = Math.abs(ch0[i]);
+        if (a > globalPeak) globalPeak = a;
+      }
+
       let startIdx = 0;
       let endIdx = len - 1;
 
-      if (this.opts.trim) {
-        const thresh = 0.016;
-        outerStart:
-        for (let i = 0; i < len; i += 4) {
-          for (let c = 0; c < chCount; c++) {
-            if (Math.abs(rawBuf.getChannelData(c)[i]) > thresh) {
-              startIdx = Math.max(0, i - Math.floor(sr * 0.025));
-              break outerStart;
-            }
+      if (this.opts.trim && globalPeak > 0.008) {
+        const win = Math.max(128, Math.floor(sr * 0.015)); // 15ms RMS window
+        const rmsThresh = Math.max(0.018, globalPeak * 0.075);
+
+        const winRms = pos => {
+          let sum = 0, cnt = 0;
+          const end = Math.min(len, pos + win);
+          for (let i = pos; i < end; i += 2) {
+            const v = ch0[i];
+            sum += v * v;
+            cnt++;
+          }
+          return Math.sqrt(sum / Math.max(1, cnt));
+        };
+
+        for (let i = 0; i < len; i += win) {
+          if (winRms(i) > rmsThresh) {
+            startIdx = Math.max(0, i - Math.floor(sr * 0.03));
+            break;
           }
         }
-        outerEnd:
-        for (let i = len - 1; i >= startIdx; i -= 4) {
-          for (let c = 0; c < chCount; c++) {
-            if (Math.abs(rawBuf.getChannelData(c)[i]) > thresh) {
-              endIdx = Math.min(len - 1, i + Math.floor(sr * 0.045));
-              break outerEnd;
-            }
+        for (let i = len - win; i >= startIdx; i -= win) {
+          if (winRms(i) > rmsThresh) {
+            endIdx = Math.min(len - 1, i + win + Math.floor(sr * 0.05));
+            break;
           }
         }
       }
@@ -773,40 +773,46 @@
         }
       }
 
-      if (this.opts.boost && peak > 0.005) {
-        const gain = Math.min(4.5, 0.92 / peak);
-        for (let c = 0; c < chCount; c++) {
-          const dst = outBuf.getChannelData(c);
-          for (let i = 0; i < outLen; i++) dst[i] = clamp(dst[i] * gain, -0.99, 0.99);
+      // Gentle 12ms fade-in/out to eliminate clicks
+      const fadeSamples = Math.min(Math.floor(sr * 0.012), Math.floor(outLen / 4));
+      for (let c = 0; c < chCount; c++) {
+        const dst = outBuf.getChannelData(c);
+        const gain = (this.opts.boost && peak > 0.005) ? Math.min(4.2, 0.90 / peak) : 1.0;
+        for (let i = 0; i < outLen; i++) {
+          let v = dst[i] * gain;
+          if (i < fadeSamples) v *= (i / fadeSamples);
+          else if (i > outLen - fadeSamples) v *= ((outLen - i) / fadeSamples);
+          dst[i] = clamp(v, -0.99, 0.99);
         }
       }
       return outBuf;
     }
 
     reprocessAll() {
-      if (!this.ctx) return;
-      this.applyClarityToggle();
+      if (this.ctx) this.applyClarityToggle();
+
       for (const cue of VOICE_CUES) {
         const raw = this.rawLineBuffers[cue.id];
         if (!raw) { delete this.processedLineBuffers[cue.id]; continue; }
         const buf = this.processBuffer(raw);
-        let rate = (this.opts.erbiPitch && cue.role === "erbi") ? 1.12 : 1.0;
-        const slotDur = Math.max(0.4, cue.end - cue.start);
-        if (this.opts.fit && (buf.duration / rate) > slotDur) {
-          rate = clamp(buf.duration / slotDur, 0.9, 1.38);
+        // Natural speed! Only apply user's speed slider + optional subtle Erbi +7% pitch
+        let rate = this.baseSpeed * ((this.opts.erbiPitch && cue.role === "erbi") ? 1.07 : 1.0);
+        // If user explicitly turned OFF Auto-Sync Video, gently cap speed to 1.22x max so it never sounds ruined
+        if (!this.opts.syncVideo && (buf.duration / rate) > cue.defDur) {
+          rate = clamp(buf.duration / cue.defDur, 0.95, 1.22);
         }
         this.processedLineBuffers[cue.id] = { buffer: buf, rate, finalDur: buf.duration / rate };
       }
+
       if (this.rawFullBuffer) {
         const buf = this.processBuffer(this.rawFullBuffer);
-        let rate = 1.0;
-        if (this.opts.fit && buf.duration > DURATION + 0.3) {
-          rate = clamp(buf.duration / DURATION, 0.85, 1.35);
-        }
+        const rate = this.baseSpeed;
         this.processedFullBuffer = { buffer: buf, rate, finalDur: buf.duration / rate };
       } else {
         this.processedFullBuffer = null;
       }
+
+      recomputeSchedule();
     }
 
     async decodeBlobOrFile(blob) {
@@ -841,8 +847,7 @@
       if (this.voiceMode === "full") {
         const item = this.processedFullBuffer;
         if (!item) return;
-        const clipStart = this.fullOffset;
-        const rel = clipStart - timelineSec;
+        const rel = this.fullOffset - timelineSec;
         const src = this.ctx.createBufferSource();
         src.buffer = item.buffer;
         src.playbackRate.value = item.rate;
@@ -851,20 +856,20 @@
           src.start(now + rel, 0);
           this.activeSources.push(src);
         } else {
-          const offsetInBuf = (-rel) * item.rate;
-          if (offsetInBuf < item.buffer.duration - 0.05) {
-            src.start(now, offsetInBuf);
+          const off = (-rel) * item.rate;
+          if (off < item.buffer.duration - 0.05) {
+            src.start(now, off);
             this.activeSources.push(src);
           }
         }
         return;
       }
 
-      // Line-by-Line Scheduled Clips
       for (const cue of VOICE_CUES) {
         const item = this.processedLineBuffers[cue.id];
-        if (!item) continue;
-        const rel = cue.start - timelineSec;
+        const slot = S.cues[cue.id];
+        if (!item || !slot) continue;
+        const rel = slot.start - timelineSec;
         const src = this.ctx.createBufferSource();
         src.buffer = item.buffer;
         src.playbackRate.value = item.rate;
@@ -873,9 +878,9 @@
           src.start(now + rel, 0);
           this.activeSources.push(src);
         } else {
-          const offsetInBuf = (-rel) * item.rate;
-          if (offsetInBuf < item.buffer.duration - 0.05) {
-            src.start(now, offsetInBuf);
+          const off = (-rel) * item.rate;
+          if (off < item.buffer.duration - 0.05) {
+            src.start(now, off);
             this.activeSources.push(src);
           }
         }
@@ -884,7 +889,6 @@
 
     isVoiceSpeakingNow(t) {
       if (!this.ctx) return false;
-      // Live RMS check on Voice Bus Analyser
       if (this.voiceAnalyser && this.voiceTimeData) {
         this.voiceAnalyser.getByteTimeDomainData(this.voiceTimeData);
         let sum = 0;
@@ -892,14 +896,13 @@
           const n = (this.voiceTimeData[i] - 128) / 128;
           sum += n * n;
         }
-        const rms = Math.sqrt(sum / this.voiceTimeData.length);
-        if (rms > 0.015) return true;
+        if (Math.sqrt(sum / this.voiceTimeData.length) > 0.015) return true;
       }
-      // Also pre-duck slightly ahead of scheduled line cues
       if (this.voiceMode === "lines") {
         for (const cue of VOICE_CUES) {
           const item = this.processedLineBuffers[cue.id];
-          if (item && t >= cue.start - 0.08 && t <= cue.start + item.finalDur + 0.08) return true;
+          const slot = S.cues[cue.id];
+          if (item && slot && t >= slot.start - 0.08 && t <= slot.end + 0.08) return true;
         }
       }
       return false;
@@ -911,18 +914,13 @@
       this.stopVoices();
     }
 
-    /* Procedural Party Music + SFX Routed through musicBus */
     kick(vol = 0.65, pitch = 135) {
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
       const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = "sine";
-      o.frequency.setValueAtTime(pitch, now);
-      o.frequency.exponentialRampToValueAtTime(38, now + 0.14);
-      g.gain.setValueAtTime(vol, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
-      o.connect(g); g.connect(this.musicBus);
-      o.start(now); o.stop(now + 0.26);
+      o.type = "sine"; o.frequency.setValueAtTime(pitch, now); o.frequency.exponentialRampToValueAtTime(38, now + 0.14);
+      g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      o.connect(g); g.connect(this.musicBus); o.start(now); o.stop(now + 0.26);
     }
     hat(vol = 0.12) {
       if (!this.ctx) return;
@@ -931,45 +929,30 @@
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.28));
-      const src = this.ctx.createBufferSource();
-      src.buffer = buf;
-      const hp = this.ctx.createBiquadFilter();
-      hp.type = "highpass"; hp.frequency.value = 7500;
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(vol, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-      src.connect(hp); hp.connect(g); g.connect(this.musicBus);
-      src.start(now);
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const hp = this.ctx.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 7500;
+      const g = this.ctx.createGain(); g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+      src.connect(hp); hp.connect(g); g.connect(this.musicBus); src.start(now);
     }
     synthNote(freq, dur = 0.22, type = "triangle", vol = 0.15) {
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
       const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-      o.type = type;
-      o.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      o.connect(g); g.connect(this.musicBus);
-      o.start(now); o.stop(now + dur + 0.02);
+      o.type = type; o.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(vol, now + 0.015); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.connect(g); g.connect(this.musicBus); o.start(now); o.stop(now + dur + 0.02);
     }
     chord(freqs, dur = 0.9, vol = 0.1, type = "sawtooth") {
       if (!this.ctx) return;
       const now = this.ctx.currentTime;
-      const lp = this.ctx.createBiquadFilter();
-      lp.type = "lowpass";
-      lp.frequency.setValueAtTime(2400, now);
-      lp.frequency.exponentialRampToValueAtTime(600, now + dur);
+      const lp = this.ctx.createBiquadFilter(); lp.type = "lowpass";
+      lp.frequency.setValueAtTime(2400, now); lp.frequency.exponentialRampToValueAtTime(600, now + dur);
       lp.connect(this.musicBus);
       freqs.forEach(f => {
         const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = type;
-        o.frequency.setValueAtTime(f, now);
-        g.gain.setValueAtTime(0.001, now);
-        g.gain.linearRampToValueAtTime(vol, now + 0.03);
-        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        o.connect(g); g.connect(lp);
-        o.start(now); o.stop(now + dur + 0.04);
+        o.type = type; o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(vol, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(lp); o.start(now); o.stop(now + dur + 0.04);
       });
     }
     whoosh(dur = 0.45, up = true) {
@@ -979,35 +962,24 @@
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const d = buf.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      const src = this.ctx.createBufferSource();
-      src.buffer = buf;
-      const bp = this.ctx.createBiquadFilter();
-      bp.type = "bandpass"; bp.Q.value = 2.4;
-      bp.frequency.setValueAtTime(up ? 280 : 2200, now);
-      bp.frequency.exponentialRampToValueAtTime(up ? 2600 : 220, now + dur);
-      const g = this.ctx.createGain();
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.2, now + dur * 0.45);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-      src.connect(bp); bp.connect(g); g.connect(this.musicBus);
-      src.start(now);
+      const src = this.ctx.createBufferSource(); src.buffer = buf;
+      const bp = this.ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 2.4;
+      bp.frequency.setValueAtTime(up ? 280 : 2200, now); bp.frequency.exponentialRampToValueAtTime(up ? 2600 : 220, now + dur);
+      const g = this.ctx.createGain(); g.gain.setValueAtTime(0.001, now); g.gain.linearRampToValueAtTime(0.18, now + dur * 0.45); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      src.connect(bp); bp.connect(g); g.connect(this.musicBus); src.start(now);
     }
     ding(f1 = 1046.5, f2 = 1567.98) {
-      this.synthNote(f1, 0.25, "sine", 0.2);
-      setTimeout(() => this.synthNote(f2, 0.4, "sine", 0.2), 85);
+      this.synthNote(f1, 0.25, "sine", 0.19);
+      setTimeout(() => this.synthNote(f2, 0.4, "sine", 0.19), 85);
     }
     once(id, t, targetT, fn) {
-      if (t >= targetT && !this.fired.has(id)) {
-        this.fired.add(id);
-        fn();
-      }
+      if (t >= targetT && !this.fired.has(id)) { this.fired.add(id); fn(); }
     }
 
     update(t) {
       if (!this.ctx) return;
-      // Smooth Auto-Ducking
       const speaking = this.opts.duck && this.isVoiceSpeakingNow(t);
-      const targetMusicGain = speaking ? this.musicVol * 0.22 : this.musicVol;
+      const targetMusicGain = speaking ? this.musicVol * 0.20 : this.musicVol;
       this.musicBus.gain.setTargetAtTime(targetMusicGain, this.ctx.currentTime, 0.08);
 
       const stepDur = 60 / 124 / 2;
@@ -1015,63 +987,136 @@
 
       if (step !== this.lastBeat) {
         this.lastBeat = step;
-        if (t < 9.15) {
+        if (t < S.s3 - 0.05) {
           const bass = [110, 110, 130.81, 146.83, 98, 98, 123.47, 130.81];
           const arp = [440, 523.25, 659.25, 783.99, 659.25, 523.25, 587.33, 659.25];
-          if (step % 2 === 0) this.kick(t < 4.5 ? 0.48 : 0.65, 140);
-          if (step % 2 === 1) this.hat(0.11);
-          this.synthNote(bass[step % bass.length], 0.2, "sawtooth", 0.075);
-          if (t > 1.8) this.synthNote(arp[step % arp.length], 0.16, "triangle", 0.095);
-          if (step % 8 === 0) this.chord([220, 261.63, 329.63, 392], 0.75, 0.07);
-        } else if (t >= 9.4 && t < 12.2) {
+          if (step % 2 === 0) this.kick(t < S.s2 ? 0.46 : 0.62, 140);
+          if (step % 2 === 1) this.hat(0.10);
+          this.synthNote(bass[step % bass.length], 0.2, "sawtooth", 0.07);
+          if (t > S.erbiEnterStart) this.synthNote(arp[step % arp.length], 0.16, "triangle", 0.09);
+          if (step % 8 === 0) this.chord([220, 261.63, 329.63, 392], 0.75, 0.065);
+        } else if (t >= S.s3 + 0.15 && t < S.s3Zoom) {
           const quirk = [311.13, 293.66, 369.99, 277.18];
-          if (step % 2 === 0) this.synthNote(quirk[step % quirk.length], 0.13, "sine", 0.1);
-        } else if (t >= 14.4 && t < 19.3) {
+          if (step % 2 === 0) this.synthNote(quirk[step % quirk.length], 0.13, "sine", 0.09);
+        } else if (t >= S.s4 + 0.15 && t < S.s5 - 0.1) {
           const cleanArp = [523.25, 659.25, 783.99, 1046.5];
-          if (step % 2 === 0) this.kick(0.42, 115);
+          if (step % 2 === 0) this.kick(0.40, 115);
           if (step % 2 === 1) this.hat(0.08);
-          this.synthNote(cleanArp[step % cleanArp.length], 0.18, "triangle", 0.085);
-        } else if (t >= 19.6 && t < 23.5) {
-          if (step % 2 === 0) this.kick(0.65, 145);
-          if (step % 2 === 1) this.hat(0.12);
+          this.synthNote(cleanArp[step % cleanArp.length], 0.18, "triangle", 0.08);
+        } else if (t >= S.s5 + 0.1 && t < S.total - 0.4) {
+          if (step % 2 === 0) this.kick(0.62, 145);
+          if (step % 2 === 1) this.hat(0.11);
         }
       }
 
-      this.once("erbi-enter", t, 2.1, () => { this.whoosh(0.4, true); this.ding(783.99, 1046.5); });
-      this.once("party-drop", t, 4.5, () => { this.kick(0.82, 165); this.chord([261.63, 329.63, 392, 523.25], 1.1, 0.11); });
-      this.once("chaos-stop", t, 9.2, () => { this.whoosh(0.48, false); this.synthNote(180, 0.35, "sawtooth", 0.13); });
-      this.once("erbi-idea", t, 12.6, () => { this.ding(1174.66, 1760); });
-      this.once("sol-whoosh", t, 14.2, () => { this.whoosh(0.42, true); this.chord([261.63, 329.63, 392, 523.25], 0.9, 0.095); });
-      this.once("ui-r1", t, 15.0, () => this.synthNote(659.25, 0.1, "sine", 0.12));
-      this.once("ui-r2", t, 15.5, () => this.synthNote(783.99, 0.1, "sine", 0.12));
-      this.once("ui-r3", t, 16.0, () => this.synthNote(880, 0.1, "sine", 0.12));
-      this.once("ui-solved", t, 17.0, () => { this.ding(1046.5, 1318.5); this.chord([523.25, 659.25, 783.99, 1046.5], 1.0, 0.095); });
-      this.once("reveal-boom", t, 19.55, () => {
-        this.kick(0.9, 155); this.whoosh(0.5, true);
-        this.chord([261.63, 329.63, 392, 523.25, 659.25], 1.8, 0.12);
+      // Dynamic SFX Cues synced to actual voice timestamps
+      this.once("erbi-enter", t, S.erbiEnterStart + 0.15, () => { this.whoosh(0.4, true); this.ding(783.99, 1046.5); });
+      this.once("party-drop", t, S.s2, () => { this.kick(0.82, 165); this.chord([261.63, 329.63, 392, 523.25], 1.1, 0.11); });
+      this.once("chaos-stop", t, S.s3, () => { this.whoosh(0.48, false); this.synthNote(180, 0.35, "sawtooth", 0.12); });
+      this.once("erbi-idea",  t, S.cues.c6.start - 0.05, () => { this.ding(1174.66, 1760); });
+      this.once("sol-whoosh", t, S.s4, () => { this.whoosh(0.42, true); this.chord([261.63, 329.63, 392, 523.25], 0.9, 0.095); });
+      this.once("ui-solved",  t, S.cues.c8.start - 0.05, () => { this.ding(1046.5, 1318.5); this.chord([523.25, 659.25, 783.99, 1046.5], 1.0, 0.09); });
+      this.once("reveal-boom",t, S.s5 + 0.05, () => {
+        this.kick(0.88, 155); this.whoosh(0.5, true);
+        this.chord([261.63, 329.63, 392, 523.25, 659.25], 1.8, 0.11);
       });
-      this.once("final-hit", t, 21.8, () => {
-        this.kick(0.9, 140); this.ding(1046.5, 2093);
-        this.chord([220, 261.63, 329.63, 440, 659.25], 2.2, 0.12);
+      this.once("final-hit",  t, S.cues.c10.start, () => {
+        this.kick(0.88, 140); this.ding(1046.5, 2093);
+        this.chord([220, 261.63, 329.63, 440, 659.25], 2.2, 0.11);
       });
     }
   }
 
   const audio = new AudioStudio();
 
+  function recomputeSchedule() {
+    const GAP = 0.26;
+    const cues = {};
+
+    const getDur = id => {
+      const def = VOICE_CUES.find(x => x.id === id).defDur;
+      if (audio.voiceMode === "lines" && audio.opts.syncVideo && audio.processedLineBuffers[id]) {
+        return Math.max(0.8, audio.processedLineBuffers[id].finalDur);
+      }
+      return def;
+    };
+
+    // Scene 1: Party Begins (c1 -> c2)
+    const s1 = 0;
+    const c1Start = 0.15, c1End = c1Start + getDur("c1");
+    const c2Start = c1End + GAP, c2End = c2Start + getDur("c2");
+    const erbiEnterStart = Math.max(0.6, c2Start - 0.55);
+    const erbiEnterEnd = c2Start + 0.65;
+    const s2 = Math.max(4.5, c2End + 0.30);
+
+    // Scene 2: The Fun / Dance (c3 -> c4)
+    const c3Start = s2 + 0.18, c3End = c3Start + getDur("c3");
+    const c4Start = c3End + GAP, c4End = c4Start + getDur("c4");
+    const s3 = Math.max(s2 + 4.7, c4End + 0.30);
+
+    // Scene 3: Expense Chaos (c5) -> 0.55s Comedic Zoom Pause -> Erbi Wink (c6)
+    const c5Start = s3 + 0.20, c5End = c5Start + getDur("c5");
+    const s3Zoom = Math.max(s3 + 2.9, c5End + 0.18);
+    const c6Start = s3Zoom + 0.55, c6End = c6Start + getDur("c6");
+    const s4 = Math.max(s3Zoom + 2.1, c6End + 0.32);
+
+    // Scene 4: Erbium Solution UI (c7 -> Laser Scan -> c8)
+    const c7Start = s4 + 0.22, c7End = c7Start + getDur("c7");
+    const s4ScanStart = Math.max(s4 + 1.6, c7End - 0.55);
+    const s4ScanEnd = s4ScanStart + 0.72;
+    const c8Start = Math.max(c7End + GAP, s4ScanEnd - 0.05), c8End = c8Start + getDur("c8");
+    const s5 = Math.max(s4 + 5.2, c8End + 0.35);
+
+    // Scene 5: Final Brand Reveal (c9 -> c10)
+    const c9Start = s5 + 0.30, c9End = c9Start + getDur("c9");
+    const c10Start = c9End + 0.28, c10End = c10Start + getDur("c10");
+    let total = Math.max(s5 + 4.5, c10End + 0.85);
+
+    // Full-track mode: stretch proportionally if user's full track is longer than 24s
+    if (audio.voiceMode === "full" && audio.opts.syncVideo && audio.processedFullBuffer) {
+      const targetTotal = Math.max(24.0, audio.processedFullBuffer.finalDur + Math.max(0, audio.fullOffset) + 0.6);
+      const k = targetTotal / 24.0;
+      S = {
+        s1: 0, s2: 4.5 * k, s3: 9.2 * k, s3Zoom: 12.1 * k, s4: 14.2 * k,
+        s4ScanStart: 16.25 * k, s4ScanEnd: 17.0 * k, s5: 19.5 * k, total: targetTotal,
+        erbiEnterStart: 1.85 * k, erbiEnterEnd: 3.25 * k,
+        cues: {
+          c1: { start: 0.1 * k, end: 2.3 * k }, c2: { start: 2.45 * k, end: 4.3 * k },
+          c3: { start: 4.55 * k, end: 6.9 * k }, c4: { start: 7.1 * k, end: 9.0 * k },
+          c5: { start: 9.3 * k, end: 12.0 * k }, c6: { start: 12.6 * k, end: 14.1 * k },
+          c7: { start: 14.35 * k, end: 16.9 * k }, c8: { start: 17.1 * k, end: 19.3 * k },
+          c9: { start: 19.8 * k, end: 21.6 * k }, c10: { start: 21.8 * k, end: 23.8 * k }
+        }
+      };
+      return;
+    }
+
+    cues.c1  = { start: c1Start,  end: c1End };
+    cues.c2  = { start: c2Start,  end: c2End };
+    cues.c3  = { start: c3Start,  end: c3End };
+    cues.c4  = { start: c4Start,  end: c4End };
+    cues.c5  = { start: c5Start,  end: c5End };
+    cues.c6  = { start: c6Start,  end: c6End };
+    cues.c7  = { start: c7Start,  end: c7End };
+    cues.c8  = { start: c8Start,  end: c8End };
+    cues.c9  = { start: c9Start,  end: c9End };
+    cues.c10 = { start: c10Start, end: c10End };
+
+    S = { s1, s2, s3, s3Zoom, s4, s4ScanStart, s4ScanEnd, s5, total, erbiEnterStart, erbiEnterEnd, cues };
+  }
+
+  recomputeSchedule();
+
   /* =========================================================
-     3. THREE.JS 3D SCENE (PRESERVE DRAWING BUFFER FOR HD EXPORT)
+     4. THREE.JS 3D SCENE (EXACT ERBI MASCOT + PARTY ROOM)
      ========================================================= */
   const glCanvas = document.getElementById("gl-canvas");
   const hudCanvas = document.getElementById("hud-canvas");
   const hctx = hudCanvas.getContext("2d");
 
   const renderer = new THREE.WebGLRenderer({
-    canvas: glCanvas,
-    antialias: true,
-    alpha: false,
-    preserveDrawingBuffer: true,
-    powerPreference: "high-performance"
+    canvas: glCanvas, antialias: true, alpha: false,
+    preserveDrawingBuffer: true, powerPreference: "high-performance"
   });
   renderer.setPixelRatio(1);
   renderer.setSize(HUD_W, HUD_H, false);
@@ -1086,52 +1131,31 @@
   const camera = new THREE.PerspectiveCamera(42, HUD_W / HUD_H, 0.1, 100);
   camera.position.set(0, 1.8, 12);
 
-  // Lighting
   scene.add(new THREE.AmbientLight(0xffdce8, 0.65));
-  const keyLight = new THREE.DirectionalLight(0xfff1e6, 1.35);
-  keyLight.position.set(4, 7, 6);
-  scene.add(keyLight);
+  const keyLight = new THREE.DirectionalLight(0xfff1e6, 1.35); keyLight.position.set(4, 7, 6); scene.add(keyLight);
+  const pinkRim = new THREE.PointLight(0xff2e63, 2.8, 22); pinkRim.position.set(-4.5, 3.2, 3.5); scene.add(pinkRim);
+  const goldPartyLight = new THREE.PointLight(0xffcb66, 2.4, 24); goldPartyLight.position.set(4.5, 4.2, 2.5); scene.add(goldPartyLight);
+  const cyanPartyLight = new THREE.PointLight(0x4cc9f0, 1.6, 20); cyanPartyLight.position.set(0, 2.5, -5.5); scene.add(cyanPartyLight);
 
-  const pinkRim = new THREE.PointLight(0xff2e63, 2.8, 22);
-  pinkRim.position.set(-4.5, 3.2, 3.5);
-  scene.add(pinkRim);
-
-  const goldPartyLight = new THREE.PointLight(0xffcb66, 2.4, 24);
-  goldPartyLight.position.set(4.5, 4.2, 2.5);
-  scene.add(goldPartyLight);
-
-  const cyanPartyLight = new THREE.PointLight(0x4cc9f0, 1.6, 20);
-  cyanPartyLight.position.set(0, 2.5, -5.5);
-  scene.add(cyanPartyLight);
-
-  // Glossy Party Floor
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(36, 36),
     new THREE.MeshStandardMaterial({ color: 0x120a1f, roughness: 0.24, metalness: 0.55 })
   );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -1.75;
-  scene.add(floor);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1.75; scene.add(floor);
 
   const heroFloorRing = new THREE.Mesh(
     new THREE.RingGeometry(1.5, 1.62, 64),
     new THREE.MeshBasicMaterial({ color: 0xff4d88, side: THREE.DoubleSide, transparent: true, opacity: 0.38 })
   );
-  heroFloorRing.rotation.x = -Math.PI / 2;
-  heroFloorRing.position.y = -1.73;
-  scene.add(heroFloorRing);
+  heroFloorRing.rotation.x = -Math.PI / 2; heroFloorRing.position.y = -1.73; scene.add(heroFloorRing);
 
-  // Fairy String Lights
-  const fairyLightsGroup = new THREE.Group();
-  scene.add(fairyLightsGroup);
+  const fairyLightsGroup = new THREE.Group(); scene.add(fairyLightsGroup);
   const bulbColors = [0xffd166, 0xff5c8a, 0x4cc9f0, 0xfff0d4, 0xc77dff];
   const fairyBulbs = [];
   for (let row = 0; row < 3; row++) {
-    const z = -2.8 - row * 3.0;
-    const pts = [];
+    const z = -2.8 - row * 3.0, pts = [];
     for (let i = -10; i <= 10; i++) {
-      const x = i * 0.65;
-      const y = 3.8 + row * 0.55 + Math.cos((i / 10) * Math.PI * 0.5) * -0.9;
+      const x = i * 0.65, y = 3.8 + row * 0.55 + Math.cos((i / 10) * Math.PI * 0.5) * -0.9;
       pts.push(new THREE.Vector3(x, y, z));
       if (i % 2 === 0) {
         const bulb = new THREE.Mesh(
@@ -1140,8 +1164,7 @@
         );
         bulb.position.set(x, y - 0.12, z);
         bulb.userData = { phase: i * 0.6 + row };
-        fairyLightsGroup.add(bulb);
-        fairyBulbs.push(bulb);
+        fairyLightsGroup.add(bulb); fairyBulbs.push(bulb);
       }
     }
     fairyLightsGroup.add(new THREE.Line(
@@ -1150,10 +1173,10 @@
     ));
   }
 
-  // Glowing "HAPPY NEW YEAR" Neon Back Wall Sign
   const signCanvas = document.createElement("canvas");
   signCanvas.width = 1024; signCanvas.height = 256;
   const sctx = signCanvas.getContext("2d");
+  const signTex = new THREE.CanvasTexture(signCanvas);
   const drawNeonSign = () => {
     sctx.clearRect(0, 0, 1024, 256);
     sctx.textAlign = "center"; sctx.textBaseline = "middle";
@@ -1165,7 +1188,6 @@
     sctx.fillText("✦ PARTY NIGHT ✦", 512, 195);
     signTex.needsUpdate = true;
   };
-  const signTex = new THREE.CanvasTexture(signCanvas);
   drawNeonSign();
   const neonSign = new THREE.Mesh(
     new THREE.PlaneGeometry(7.2, 1.8),
@@ -1174,7 +1196,6 @@
   neonSign.position.set(0, 2.55, -8.5);
   scene.add(neonSign);
 
-  // Floating Glossy Balloons
   const balloons = [];
   const balloonColors = [0xff2e63, 0xffd166, 0x72efdd, 0xb5179e, 0xff8fab];
   for (let i = 0; i < 16; i++) {
@@ -1183,27 +1204,21 @@
       new THREE.SphereGeometry(0.46, 22, 18),
       new THREE.MeshStandardMaterial({ color: balloonColors[i % balloonColors.length], roughness: 0.18, metalness: 0.25 })
     );
-    sphere.scale.set(0.92, 1.12, 0.92);
-    bg.add(sphere);
+    sphere.scale.set(0.92, 1.12, 0.92); bg.add(sphere);
     bg.add(new THREE.Line(
       new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -0.5, 0), new THREE.Vector3(0.06, -1.6, 0)]),
       new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.3 })
     ));
     const side = i % 2 === 0 ? -1 : 1;
-    const x = side * (2.2 + (i % 4) * 1.15);
-    const y = 1.6 + (i % 3) * 1.05;
-    const z = -1.5 - (i % 5) * 1.7;
+    const x = side * (2.2 + (i % 4) * 1.15), y = 1.6 + (i % 3) * 1.05, z = -1.5 - (i % 5) * 1.7;
     bg.position.set(x, y, z);
     bg.userData = { baseY: y, baseX: x, phase: i * 0.9, speed: 1.1 + (i % 3) * 0.35 };
-    scene.add(bg);
-    balloons.push(bg);
+    scene.add(bg); balloons.push(bg);
   }
 
-  // Stylized 3D Friends
   function createStylizedFriend(outfitHex, accentHex, x, z, rotY) {
     const g = new THREE.Group();
-    g.position.set(x, -1.75, z);
-    g.rotation.y = rotY;
+    g.position.set(x, -1.75, z); g.rotation.y = rotY;
     const bodyMat = new THREE.MeshStandardMaterial({ color: outfitHex, roughness: 0.38, metalness: 0.12 });
     const headMat = new THREE.MeshStandardMaterial({ color: 0xf4c7a1, roughness: 0.45 });
     const hairMat = new THREE.MeshStandardMaterial({ color: 0x1b1426, roughness: 0.65 });
@@ -1211,7 +1226,6 @@
 
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 1.15, 22), bodyMat);
     torso.position.y = 0.95; g.add(torso);
-
     const legGeo = new THREE.CylinderGeometry(0.11, 0.1, 0.55, 14);
     const legMat = new THREE.MeshStandardMaterial({ color: 0x1a1a2e, roughness: 0.6 });
     const legL = new THREE.Mesh(legGeo, legMat); legL.position.set(-0.16, 0.27, 0); g.add(legL);
@@ -1245,7 +1259,7 @@
     createStylizedFriend(0x06d6a0, 0x4cc9f0, -0.1, -3.5, 0.0)
   ];
 
-  /* --- EXACT 3D ERBI MASCOT --- */
+  /* Exact 3D Erbi Mascot */
   function roundedRectShape(w, h, r) {
     const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
     s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -1270,7 +1284,7 @@
     fctx.fillStyle = bg; fctx.fillRect(0, 0, w, h);
 
     const sheen = fctx.createLinearGradient(0, 0, 420, 420);
-    sheen.addColorStop(0, "rgba(255, 220, 235, 0.22)"); sheen.addColorStop(0.45, "rgba(255,255,255,0.04)"); sheen.addColorStop(0.46, "rgba(0,0,0,0)");
+    sheen.addColorStop(0, "rgba(255,220,235,0.22)"); sheen.addColorStop(0.45, "rgba(255,255,255,0.04)"); sheen.addColorStop(0.46, "rgba(0,0,0,0)");
     fctx.fillStyle = sheen; fctx.fillRect(0, 0, w, h);
 
     const pad = 34, rad = 64;
@@ -1282,7 +1296,7 @@
     fctx.lineTo(pad, pad + rad); fctx.quadraticCurveTo(pad, pad, pad + rad, pad);
     fctx.closePath();
     fctx.shadowColor = "#ff6b9d"; fctx.shadowBlur = 18;
-    fctx.strokeStyle = "rgba(255, 225, 238, 0.9)"; fctx.lineWidth = 8; fctx.stroke();
+    fctx.strokeStyle = "rgba(255,225,238,0.9)"; fctx.lineWidth = 8; fctx.stroke();
     fctx.restore();
 
     fctx.save();
@@ -1383,7 +1397,7 @@
   erbiGlowLight.position.set(0, 0, 1.4);
   erbiRoot.add(erbiGlowLight);
 
-  // 3D Confetti
+  // Confetti
   const confettiGeo = new THREE.PlaneGeometry(0.13, 0.075);
   const confettiColors = [0xff2e63, 0xffd166, 0x4cc9f0, 0x2ee59d, 0xff8fab, 0xffffff];
   const confettiMeshes = [];
@@ -1397,33 +1411,26 @@
       x, y, z, fallSpeed: 0.7 + Math.random() * 1.1, swayFreq: 1.2 + Math.random() * 1.8,
       swayAmp: 0.3 + Math.random() * 0.5, rotSpdX: (Math.random() - 0.5) * 6, rotSpdY: (Math.random() - 0.5) * 6, phase: Math.random() * Math.PI * 2
     };
-    scene.add(m);
-    confettiMeshes.push(m);
+    scene.add(m); confettiMeshes.push(m);
   }
 
   /* =========================================================
-     4. 2D CANVAS HUD ENGINE (PIXEL-PERFECT IN PREVIEW + EXPORT!)
+     5. 2D CANVAS HUD ENGINE (DYNAMICALLY SYNCED TO VOICE TIMING)
      ========================================================= */
   function rrPath(ctx, x, y, w, h, r) {
     const rad = Math.min(r, w / 2, h / 2);
     ctx.beginPath();
-    ctx.moveTo(x + rad, y);
-    ctx.lineTo(x + w - rad, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
-    ctx.lineTo(x + w, y + h - rad);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
-    ctx.lineTo(x + rad, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
-    ctx.lineTo(x, y + rad);
-    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.moveTo(x + rad, y); ctx.lineTo(x + w - rad, y); ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad); ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad); ctx.quadraticCurveTo(x, y, x + rad, y);
     ctx.closePath();
   }
 
   function drawPill(ctx, cx, cy, text, bg, border, color, font = "700 21px Sora, sans-serif", px = 26, h = 48) {
     ctx.save();
     ctx.font = font;
-    const tw = ctx.measureText(text).width;
-    const w = tw + px * 2;
+    const w = ctx.measureText(text).width + px * 2;
     rrPath(ctx, cx - w / 2, cy - h / 2, w, h, h / 2);
     ctx.fillStyle = bg; ctx.fill();
     if (border) { ctx.strokeStyle = border; ctx.lineWidth = 2; ctx.stroke(); }
@@ -1436,31 +1443,26 @@
     const ctx = hctx;
     ctx.clearRect(0, 0, HUD_W, HUD_H);
 
-    // Subtle Cinematic Vignette
     const vig = ctx.createRadialGradient(HUD_W / 2, HUD_H * 0.44, HUD_W * 0.25, HUD_W / 2, HUD_H * 0.5, HUD_H * 0.65);
-    vig.addColorStop(0, "rgba(0,0,0,0)");
-    vig.addColorStop(1, "rgba(4,2,10,0.62)");
-    ctx.fillStyle = vig;
-    ctx.fillRect(0, 0, HUD_W, HUD_H);
+    vig.addColorStop(0, "rgba(0,0,0,0)"); vig.addColorStop(1, "rgba(4,2,10,0.62)");
+    ctx.fillStyle = vig; ctx.fillRect(0, 0, HUD_W, HUD_H);
 
-    // Top/Bottom Cinema Gradient
     const tb = ctx.createLinearGradient(0, 0, 0, HUD_H);
-    tb.addColorStop(0, "rgba(6,3,12,0.48)"); tb.addColorStop(0.18, "rgba(6,3,12,0)");
-    tb.addColorStop(0.76, "rgba(6,3,12,0)"); tb.addColorStop(1, "rgba(6,3,12,0.75)");
-    ctx.fillStyle = tb;
-    ctx.fillRect(0, 0, HUD_W, HUD_H);
+    tb.addColorStop(0, "rgba(6,3,12,0.52)"); tb.addColorStop(0.18, "rgba(6,3,12,0)");
+    tb.addColorStop(0.76, "rgba(6,3,12,0)"); tb.addColorStop(1, "rgba(6,3,12,0.78)");
+    ctx.fillStyle = tb; ctx.fillRect(0, 0, HUD_W, HUD_H);
 
-    // Scene 1 & 2 Pill
-    if (t < 4.5) {
-      const op = invLerp(0.4, 1.1, t) * (1 - invLerp(3.9, 4.5, t));
+    // Scene 1 & 2 Pills
+    if (t < S.s2) {
+      const op = invLerp(0.35, 1.0, t) * (1 - invLerp(S.s2 - 0.5, S.s2, t));
       if (op > 0.01) {
         ctx.save(); ctx.globalAlpha = op;
-        const dy = lerp(-24, 0, easeOutCubic(invLerp(0.4, 1.1, t)));
+        const dy = lerp(-24, 0, easeOutCubic(invLerp(0.35, 1.0, t)));
         drawPill(ctx, HUD_W / 2, 108 + dy, "✨ NEW YEAR HOUSE PARTY ✨", "rgba(20,10,28,0.72)", "rgba(255,209,102,0.65)", "#ffd166");
         ctx.restore();
       }
-    } else if (t < 9.2) {
-      const op = invLerp(4.65, 5.15, t) * (1 - invLerp(8.7, 9.2, t));
+    } else if (t < S.s3) {
+      const op = invLerp(S.s2 + 0.15, S.s2 + 0.65, t) * (1 - invLerp(S.s3 - 0.45, S.s3, t));
       if (op > 0.01) {
         ctx.save(); ctx.globalAlpha = op;
         drawPill(ctx, HUD_W / 2, 108, "🎉 CELEBRATE TOGETHER 🎉", "rgba(20,10,28,0.72)", "rgba(255,209,102,0.65)", "#ffd166");
@@ -1468,9 +1470,9 @@
       }
     }
 
-    // Scene 3: Expense Chaos Bubbles (9.2s - 12.1s) + Comedic Pop (12.65s - 14.2s)
-    if (t >= 9.2 && t < 12.15) {
-      const op = invLerp(9.3, 9.75, t) * (1 - invLerp(11.75, 12.15, t));
+    // Scene 3A: Chaos Bubbles spread across c5 duration
+    if (t >= S.s3 && t < S.s3Zoom + 0.05) {
+      const op = invLerp(S.s3 + 0.08, S.s3 + 0.45, t) * (1 - invLerp(S.s3Zoom - 0.3, S.s3Zoom + 0.05, t));
       if (op > 0.01) {
         ctx.save(); ctx.globalAlpha = op;
         drawPill(ctx, HUD_W / 2, 118, "PARTY OVER", "rgba(255,46,99,0.22)", "rgba(255,46,99,0.65)", "#ff8fb1", "700 18px Sora, sans-serif", 22, 40);
@@ -1480,11 +1482,12 @@
         ctx.fillText("Who paid for what?! 🤯", HUD_W / 2, 184);
         ctx.shadowBlur = 0;
 
+        const c5Span = Math.max(1.8, S.s3Zoom - S.s3 - 0.45);
         const bubbles = [
-          { t0: 9.5,  x: 52,  y: 268, w: 326, icon: "🍕", title: "Food & Snacks",      sub: "₹2,400 · Aarav", rot: -0.035, hi: false },
-          { t0: 10.0, x: 334, y: 396, w: 336, icon: "🎈", title: "Decor & Lights",     sub: "₹1,600 · Riya",  rot:  0.035, hi: false },
-          { t0: 10.5, x: 64,  y: 530, w: 344, icon: "🏠", title: "Venue Booking",      sub: "₹6,000 · Kabir", rot: -0.025, hi: false },
-          { t0: 11.0, x: 274, y: 668, w: 396, icon: "🧮", title: "Wait… ₹10,000 ÷ 4?", sub: "Total Hisab Chaos!", rot: 0.03, hi: true }
+          { t0: S.s3 + c5Span * 0.08, x: 52,  y: 268, w: 326, icon: "🍕", title: "Food & Snacks",      sub: "₹2,400 · Aarav", rot: -0.035, hi: false },
+          { t0: S.s3 + c5Span * 0.30, x: 334, y: 396, w: 336, icon: "🎈", title: "Decor & Lights",     sub: "₹1,600 · Riya",  rot:  0.035, hi: false },
+          { t0: S.s3 + c5Span * 0.52, x: 64,  y: 530, w: 344, icon: "🏠", title: "Venue Booking",      sub: "₹6,000 · Kabir", rot: -0.025, hi: false },
+          { t0: S.s3 + c5Span * 0.72, x: 274, y: 668, w: 396, icon: "🧮", title: "Wait… ₹10,000 ÷ 4?", sub: "Total Hisab Chaos!", rot: 0.03, hi: true }
         ];
 
         bubbles.forEach((b, i) => {
@@ -1497,11 +1500,8 @@
           ctx.rotate(b.rot);
           ctx.scale(lerp(0.65, 1, pop), lerp(0.65, 1, pop));
           rrPath(ctx, -b.w / 2, -46, b.w, 92, 26);
-          ctx.fillStyle = b.hi ? "rgba(255,46,99,0.28)" : "rgba(16,14,28,0.88)";
-          ctx.fill();
-          ctx.strokeStyle = b.hi ? "rgba(255,107,157,0.72)" : "rgba(255,255,255,0.2)";
-          ctx.lineWidth = 2.2; ctx.stroke();
-
+          ctx.fillStyle = b.hi ? "rgba(255,46,99,0.28)" : "rgba(16,14,28,0.88)"; ctx.fill();
+          ctx.strokeStyle = b.hi ? "rgba(255,107,157,0.72)" : "rgba(255,255,255,0.2)"; ctx.lineWidth = 2.2; ctx.stroke();
           ctx.font = "36px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
           ctx.fillText(b.icon, -b.w / 2 + 20, 2);
           ctx.font = "700 23px Sora, sans-serif"; ctx.fillStyle = "#ffffff";
@@ -1514,15 +1514,14 @@
       }
     }
 
-    // Comedic Wink Pop (12.65s - 14.2s)
-    if (t >= 12.6 && t < 14.2) {
-      const pop = easeOutBack(invLerp(12.65, 13.05, t));
-      const fade = 1 - invLerp(13.9, 14.2, t);
+    // Scene 3B: Comedic Wink Pop right when c6 starts
+    if (t >= S.cues.c6.start - 0.08 && t < S.s4) {
+      const pop = easeOutBack(invLerp(S.cues.c6.start - 0.05, S.cues.c6.start + 0.35, t));
+      const fade = 1 - invLerp(S.s4 - 0.28, S.s4, t);
       const op = clamp(pop) * fade;
       if (op > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = op;
-        ctx.translate(HUD_W / 2, 330);
+        ctx.save(); ctx.globalAlpha = op;
+        ctx.translate(HUD_W / 2, 310);
         ctx.scale(lerp(0.55, 1, pop), lerp(0.55, 1, pop));
         const g = ctx.createLinearGradient(-220, 0, 220, 0);
         g.addColorStop(0, "#ff2e63"); g.addColorStop(1, "#ff7aa8");
@@ -1531,40 +1530,27 @@
       }
     }
 
-    // Scene 4: Sleek Erbium Expense-Splitting UI Card (14.25s - 19.5s)
-    if (t >= 14.25 && t < 19.5) {
-      const uiIn = easeOutCubic(invLerp(14.3, 15.0, t));
-      const uiOut = 1 - easeInOutCubic(invLerp(19.0, 19.5, t));
+    // Scene 4: Erbium Solution UI synced to c7 + Laser Scan + c8
+    if (t >= S.s4 && t < S.s5) {
+      const uiIn = easeOutCubic(invLerp(S.s4 + 0.05, S.s4 + 0.65, t));
+      const uiOut = 1 - easeInOutCubic(invLerp(S.s5 - 0.45, S.s5, t));
       const op = uiIn * uiOut;
       if (op > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = op;
+        ctx.save(); ctx.globalAlpha = op;
         const cw = 620, ch = 780;
         const cx = HUD_W / 2, cy = 775 + lerp(55, 0, uiIn);
         const sc = lerp(0.9, 1, uiIn) * lerp(0.93, 1, uiOut);
 
-        ctx.translate(cx, cy);
-        ctx.scale(sc, sc);
-
-        // Card Background
+        ctx.translate(cx, cy); ctx.scale(sc, sc);
         rrPath(ctx, -cw / 2, -ch / 2, cw, ch, 40);
         const cardGrad = ctx.createLinearGradient(-cw / 2, -ch / 2, cw / 2, ch / 2);
-        cardGrad.addColorStop(0, "rgba(25,15,36,0.95)");
-        cardGrad.addColorStop(1, "rgba(11,8,19,0.97)");
-        ctx.fillStyle = cardGrad;
-        ctx.shadowColor = "rgba(255,46,99,0.28)"; ctx.shadowBlur = 46;
-        ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.strokeStyle = "rgba(255,92,138,0.5)"; ctx.lineWidth = 2.6; ctx.stroke();
+        cardGrad.addColorStop(0, "rgba(25,15,36,0.95)"); cardGrad.addColorStop(1, "rgba(11,8,19,0.97)");
+        ctx.fillStyle = cardGrad; ctx.shadowColor = "rgba(255,46,99,0.28)"; ctx.shadowBlur = 46; ctx.fill();
+        ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(255,92,138,0.5)"; ctx.lineWidth = 2.6; ctx.stroke();
 
-        // Clip interior for Laser Scan Sweep
-        ctx.save();
-        rrPath(ctx, -cw / 2, -ch / 2, cw, ch, 40);
-        ctx.clip();
-
+        ctx.save(); rrPath(ctx, -cw / 2, -ch / 2, cw, ch, 40); ctx.clip();
         const x0 = -cw / 2 + 28, y0 = -ch / 2 + 28, iw = cw - 56;
 
-        // Card Header
         rrPath(ctx, x0, y0, 56, 56, 16);
         const miniBg = ctx.createLinearGradient(x0, y0, x0 + 56, y0 + 56);
         miniBg.addColorStop(0, "#ff2e63"); miniBg.addColorStop(1, "#9e0732");
@@ -1574,54 +1560,42 @@
         ctx.fillText("Er", x0 + 28, y0 + 30);
 
         ctx.textAlign = "left";
-        ctx.font = "800 24px Sora, sans-serif"; ctx.fillStyle = "#fff";
-        ctx.fillText("New Year Party", x0 + 72, y0 + 18);
-        ctx.font = "600 18px DM Sans, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.62)";
-        ctx.fillText("4 Friends · Auto-Split", x0 + 72, y0 + 44);
-
+        ctx.font = "800 24px Sora, sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText("New Year Party", x0 + 72, y0 + 18);
+        ctx.font = "600 18px DM Sans, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.62)"; ctx.fillText("4 Friends · Auto-Split", x0 + 72, y0 + 44);
         ctx.textAlign = "right";
-        ctx.font = "700 14px Sora, sans-serif"; ctx.fillStyle = "#ff8fb1";
-        ctx.fillText("TOTAL SPEND", x0 + iw, y0 + 14);
-        ctx.font = "700 28px JetBrains Mono, monospace"; ctx.fillStyle = "#ffffff";
-        ctx.fillText("₹10,000", x0 + iw, y0 + 44);
+        ctx.font = "700 14px Sora, sans-serif"; ctx.fillStyle = "#ff8fb1"; ctx.fillText("TOTAL SPEND", x0 + iw, y0 + 14);
+        ctx.font = "700 28px JetBrains Mono, monospace"; ctx.fillStyle = "#ffffff"; ctx.fillText("₹10,000", x0 + iw, y0 + 44);
 
-        // Divider
         ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.lineWidth = 1.5;
         ctx.beginPath(); ctx.moveTo(x0, y0 + 78); ctx.lineTo(x0 + iw, y0 + 78); ctx.stroke();
 
-        // Section Label
         ctx.textAlign = "left"; ctx.font = "700 15px Sora, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.55)";
         ctx.fillText("SHARED EXPENSES", x0, y0 + 108);
 
-        // 3 Expense Rows
+        const c7Span = Math.max(1.2, S.s4ScanStart - S.s4 - 0.35);
         const rows = [
-          { t0: 14.9,  ico: "🍕", title: "Food & Snacks",  sub: "Paid by Aarav", amt: "₹2,400" },
-          { t0: 15.35, ico: "🎈", title: "Decor & Lights", sub: "Paid by Riya",  amt: "₹1,600" },
-          { t0: 15.8,  ico: "🏠", title: "Venue Booking",  sub: "Paid by Kabir", amt: "₹6,000" }
+          { t0: S.s4 + c7Span * 0.15, ico: "🍕", title: "Food & Snacks",  sub: "Paid by Aarav", amt: "₹2,400" },
+          { t0: S.s4 + c7Span * 0.45, ico: "🎈", title: "Decor & Lights", sub: "Paid by Riya",  amt: "₹1,600" },
+          { t0: S.s4 + c7Span * 0.75, ico: "🏠", title: "Venue Booking",  sub: "Paid by Kabir", amt: "₹6,000" }
         ];
         rows.forEach((r, idx) => {
           const rp = easeOutCubic(invLerp(r.t0, r.t0 + 0.35, t));
           if (rp <= 0.01) return;
-          const ry = y0 + 132 + idx * 90;
-          const rx = x0 + lerp(-28, 0, rp);
+          const ry = y0 + 132 + idx * 90, rx = x0 + lerp(-28, 0, rp);
           ctx.save(); ctx.globalAlpha = op * rp;
           rrPath(ctx, rx, ry, iw, 76, 20);
           ctx.fillStyle = "rgba(255,255,255,0.055)"; ctx.fill();
           ctx.strokeStyle = "rgba(255,255,255,0.09)"; ctx.lineWidth = 1.5; ctx.stroke();
-
           ctx.font = "30px sans-serif"; ctx.textAlign = "left"; ctx.textBaseline = "middle";
           ctx.fillText(r.ico, rx + 18, ry + 39);
-          ctx.font = "700 21px DM Sans, sans-serif"; ctx.fillStyle = "#fff";
-          ctx.fillText(r.title, rx + 66, ry + 26);
-          ctx.font = "600 16px DM Sans, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.58)";
-          ctx.fillText(r.sub, rx + 66, ry + 52);
+          ctx.font = "700 21px DM Sans, sans-serif"; ctx.fillStyle = "#fff"; ctx.fillText(r.title, rx + 66, ry + 26);
+          ctx.font = "600 16px DM Sans, sans-serif"; ctx.fillStyle = "rgba(255,255,255,0.58)"; ctx.fillText(r.sub, rx + 66, ry + 52);
           ctx.font = "700 22px JetBrains Mono, monospace"; ctx.fillStyle = "#ffd6e6"; ctx.textAlign = "right";
           ctx.fillText(r.amt, rx + iw - 18, ry + 39);
           ctx.restore();
         });
 
-        // Instant Splits Settlement Box (16.95s+)
-        const setP = easeOutCubic(invLerp(16.95, 17.45, t));
+        const setP = easeOutCubic(invLerp(S.cues.c8.start - 0.12, S.cues.c8.start + 0.38, t));
         if (setP > 0.01) {
           const sy = y0 + 422 + lerp(24, 0, setP);
           ctx.save(); ctx.globalAlpha = op * setP;
@@ -1636,25 +1610,18 @@
           ctx.font = "700 17px JetBrains Mono, monospace"; ctx.fillStyle = "rgba(255,255,255,0.82)"; ctx.textAlign = "right";
           ctx.fillText("₹2,500 / person", x0 + iw - 20, sy + 32);
 
-          const settles = [
-            ["Aarav → Kabir", "₹100"],
-            ["Riya → Kabir",  "₹900"],
-            ["Meera → Kabir", "₹2,500"]
-          ];
-          settles.forEach((st, i) => {
+          [["Aarav → Kabir", "₹100"], ["Riya → Kabir", "₹900"], ["Meera → Kabir", "₹2,500"]].forEach((st, i) => {
             const iy = sy + 78 + i * 48;
-            ctx.textAlign = "left"; ctx.font = "600 21px DM Sans, sans-serif"; ctx.fillStyle = "#ffffff";
-            ctx.fillText(st[0], x0 + 22, iy);
-            ctx.textAlign = "right"; ctx.font = "700 22px JetBrains Mono, monospace"; ctx.fillStyle = "#2ee59d";
-            ctx.fillText(st[1], x0 + iw - 22, iy);
+            ctx.textAlign = "left"; ctx.font = "600 21px DM Sans, sans-serif"; ctx.fillStyle = "#ffffff"; ctx.fillText(st[0], x0 + 22, iy);
+            ctx.textAlign = "right"; ctx.font = "700 22px JetBrains Mono, monospace"; ctx.fillStyle = "#2ee59d"; ctx.fillText(st[1], x0 + iw - 22, iy);
             if (i < 2) {
               ctx.strokeStyle = "rgba(255,255,255,0.1)"; ctx.lineWidth = 1;
               ctx.beginPath(); ctx.moveTo(x0 + 20, iy + 24); ctx.lineTo(x0 + iw - 20, iy + 24); ctx.stroke();
             }
           });
 
-          // 1-Tap UPI Pill (17.55s+)
-          const upiP = easeOutBack(invLerp(17.55, 18.05, t));
+          const upiT = S.cues.c8.start + Math.min(0.65, (S.cues.c8.end - S.cues.c8.start) * 0.45);
+          const upiP = easeOutBack(invLerp(upiT, upiT + 0.45, t));
           if (upiP > 0.01) {
             ctx.save();
             ctx.translate(x0 + iw / 2, sy + 246);
@@ -1670,38 +1637,32 @@
           ctx.restore();
         }
 
-        // Laser Scan Sweep (16.25s - 17.0s)
-        const scanP = invLerp(16.25, 17.0, t);
+        const scanP = invLerp(S.s4ScanStart, S.s4ScanEnd, t);
         if (scanP > 0 && scanP < 1) {
           const ly = -ch / 2 + scanP * ch;
           ctx.save();
           ctx.globalAlpha = op * Math.sin(scanP * Math.PI);
           const lg = ctx.createLinearGradient(-cw / 2, ly, cw / 2, ly);
           lg.addColorStop(0, "rgba(255,46,99,0)"); lg.addColorStop(0.5, "#ffffff"); lg.addColorStop(1, "rgba(255,46,99,0)");
-          ctx.fillStyle = lg;
-          ctx.shadowColor = "#ff2e63"; ctx.shadowBlur = 22;
+          ctx.fillStyle = lg; ctx.shadowColor = "#ff2e63"; ctx.shadowBlur = 22;
           ctx.fillRect(-cw / 2, ly - 3, cw, 6);
           ctx.restore();
         }
-
-        ctx.restore(); // end clip
+        ctx.restore();
         ctx.restore();
       }
     }
 
-    // Scene 5: Final Brand Reveal Typography (19.5s - 24.0s)
-    if (t >= 19.5) {
-      // 19.8s: "THE PARTY ENDS. THE HISAB BEGINS."
-      const hP = easeOutCubic(invLerp(19.8, 20.45, t));
+    // Scene 5: Final Brand Reveal synced to c9 & c10 (Cleanly framed above/below Erbi)
+    if (t >= S.s5) {
+      const hP = easeOutCubic(invLerp(S.cues.c9.start - 0.1, S.cues.c9.start + 0.5, t));
       if (hP > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = hP;
-        const hy = 178 + lerp(32, 0, hP);
+        ctx.save(); ctx.globalAlpha = hP;
+        const hy = 152 + lerp(28, 0, hP);
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.shadowColor = "rgba(0,0,0,0.88)"; ctx.shadowBlur = 26;
+        ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 26;
         ctx.font = "800 44px Sora, sans-serif"; ctx.fillStyle = "#ffffff";
         ctx.fillText("THE PARTY ENDS.", HUD_W / 2, hy);
-
         const hg = ctx.createLinearGradient(160, hy + 56, 560, hy + 56);
         hg.addColorStop(0, "#ff5c8a"); hg.addColorStop(1, "#ffd166");
         ctx.fillStyle = hg;
@@ -1709,37 +1670,33 @@
         ctx.restore();
       }
 
-      // 21.75s: ERBIUM + Tagline + URL
-      const lP = easeOutBack(invLerp(21.75, 22.45, t));
+      const lP = easeOutBack(invLerp(S.cues.c10.start - 0.08, S.cues.c10.start + 0.6, t));
       if (lP > 0.01) {
-        ctx.save();
-        ctx.globalAlpha = clamp(lP);
-        ctx.translate(HUD_W / 2, 1020 + lerp(34, 0, clamp(lP)));
+        ctx.save(); ctx.globalAlpha = clamp(lP);
+        ctx.translate(HUD_W / 2, 1026 + lerp(32, 0, clamp(lP)));
         ctx.scale(lerp(0.9, 1, lP), lerp(0.9, 1, lP));
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
-        ctx.font = "800 80px Sora, sans-serif";
-        ctx.fillStyle = "#ffffff";
+        ctx.font = "800 78px Sora, sans-serif"; ctx.fillStyle = "#ffffff";
         ctx.shadowColor = "rgba(255,46,99,0.72)"; ctx.shadowBlur = 32;
         ctx.fillText("ERBIUM", 0, 0);
 
-        ctx.shadowColor = "rgba(0,0,0,0.85)"; ctx.shadowBlur = 14;
+        ctx.shadowColor = "rgba(0,0,0,0.88)"; ctx.shadowBlur = 14;
         ctx.font = "600 26px DM Sans, sans-serif"; ctx.fillStyle = "#ffd6e6";
-        ctx.fillText("Enjoy the party. Leave the splits to Erbium.", 0, 68);
+        ctx.fillText("Enjoy the party. Leave the splits to Erbium.", 0, 66);
         ctx.shadowBlur = 0;
 
-        drawPill(ctx, 0, 126, "erbium.info", "rgba(255,46,99,0.24)", "rgba(255,122,168,0.65)", "#ffffff", "700 20px JetBrains Mono, monospace", 26, 44);
+        drawPill(ctx, 0, 124, "erbium.info", "rgba(255,46,99,0.24)", "rgba(255,122,168,0.65)", "#ffffff", "700 20px JetBrains Mono, monospace", 26, 44);
         ctx.restore();
       }
     }
 
-    // Scene Beat Flash Transitions
+    // Scene Beat Flashes
     let flashOp = 0;
-    if (t >= 4.5 && t < 4.95) flashOp = (1 - invLerp(4.5, 4.95, t)) * 0.55;
-    else if (t >= 14.2 && t < 14.55) flashOp = (1 - invLerp(14.2, 14.55, t)) * 0.45;
-    else if (t >= 19.5 && t < 19.95) flashOp = (1 - invLerp(19.5, 19.95, t)) * 0.65;
+    if (t >= S.s2 && t < S.s2 + 0.42) flashOp = (1 - invLerp(S.s2, S.s2 + 0.42, t)) * 0.52;
+    else if (t >= S.s4 && t < S.s4 + 0.35) flashOp = (1 - invLerp(S.s4, S.s4 + 0.35, t)) * 0.42;
+    else if (t >= S.s5 && t < S.s5 + 0.45) flashOp = (1 - invLerp(S.s5, S.s5 + 0.45, t)) * 0.60;
     if (flashOp > 0.01) {
-      ctx.save();
-      ctx.globalAlpha = flashOp;
+      ctx.save(); ctx.globalAlpha = flashOp;
       const fg = ctx.createRadialGradient(HUD_W / 2, HUD_H / 2, 20, HUD_W / 2, HUD_H / 2, HUD_H * 0.65);
       fg.addColorStop(0, "rgba(255,140,180,0.95)"); fg.addColorStop(1, "rgba(255,46,99,0.25)");
       ctx.fillStyle = fg; ctx.fillRect(0, 0, HUD_W, HUD_H);
@@ -1748,7 +1705,7 @@
   }
 
   /* =========================================================
-     5. TIMELINE CHOREOGRAPHY (3D + 2D HUD)
+     6. 3D CHOREOGRAPHY (DYNAMICALLY DRIVEN BY SCHEDULE S)
      ========================================================= */
   let lastFaceKey = "";
   function setFaceIfChanged(mood, blink, lx, ly) {
@@ -1767,21 +1724,21 @@
       b.position.x = u.baseX + Math.cos(t * 0.7 + u.phase) * 0.14;
     });
 
-    const isChaos = t >= 9.2 && t < 14.2;
-    const isSolution = t >= 14.2 && t < 19.5;
+    const isChaos = t >= S.s3 && t < S.s4;
+    const isSolution = t >= S.s4 && t < S.s5;
 
     fairyBulbs.forEach(bulb => {
       const pulse = 0.72 + 0.28 * Math.sin(t * 4.5 + bulb.userData.phase);
       bulb.scale.setScalar(isChaos ? 0.65 : pulse * 1.05);
     });
 
-    if (t < 9.2) {
+    if (t < S.s3) {
       scene.background.setHex(0x0d0618); scene.fog.color.setHex(0x0d0618);
       pinkRim.intensity = 2.6 + beatBounce * 1.4;
       goldPartyLight.intensity = 2.2 + (1 - beatBounce) * 1.0;
       cyanPartyLight.intensity = 1.6; neonSign.material.opacity = 0.92;
     } else if (isChaos) {
-      const cool = easeOutCubic(invLerp(9.2, 9.8, t));
+      const cool = easeOutCubic(invLerp(S.s3, S.s3 + 0.6, t));
       scene.background.setRGB(lerp(0.05, 0.03, cool), lerp(0.025, 0.04, cool), lerp(0.095, 0.12, cool));
       scene.fog.color.copy(scene.background);
       pinkRim.intensity = lerp(2.8, 0.9, cool); goldPartyLight.intensity = lerp(2.4, 0.6, cool);
@@ -1791,10 +1748,10 @@
       pinkRim.intensity = 3.1; goldPartyLight.intensity = 1.4; cyanPartyLight.intensity = 1.8; neonSign.material.opacity = 0.18;
     } else {
       scene.background.setHex(0x110516); scene.fog.color.setHex(0x110516);
-      pinkRim.intensity = 3.8 + beatBounce * 1.2; goldPartyLight.intensity = 2.8; cyanPartyLight.intensity = 1.3; neonSign.material.opacity = 0.65;
+      pinkRim.intensity = 3.8 + beatBounce * 1.2; goldPartyLight.intensity = 2.8; cyanPartyLight.intensity = 1.3; neonSign.material.opacity = 0.62;
     }
 
-    const cSpeed = isChaos ? 0.18 : (t >= 19.5 ? 0.52 : 1.0);
+    const cSpeed = isChaos ? 0.18 : (t >= S.s5 ? 0.52 : 1.0);
     confettiMeshes.forEach(c => {
       const u = c.userData;
       const yc = ((u.y - t * u.fallSpeed * cSpeed + 12) % 10) - 1.5;
@@ -1804,9 +1761,9 @@
 
     friends.forEach((f, idx) => {
       const u = f.userData;
-      if (t < 9.2) {
+      if (t < S.s3) {
         f.visible = true;
-        f.position.y = -1.75 + Math.abs(Math.sin(t * 6.5 + idx * 1.1)) * (t > 4.5 ? 0.28 : 0.14);
+        f.position.y = -1.75 + Math.abs(Math.sin(t * 6.5 + idx * 1.1)) * (t > S.s2 ? 0.28 : 0.14);
         u.armL.rotation.z = -2.4 + Math.sin(t * 7 + idx) * 0.35;
         u.armR.rotation.z = 2.4 - Math.sin(t * 7 + idx) * 0.35;
         u.armR.rotation.x = 0; u.headGrp.rotation.x = Math.sin(t * 6.5 + idx) * 0.1;
@@ -1832,18 +1789,18 @@
 
     let camX = 0, camY = 0.8, camZ = 8.2, lookX = 0, lookY = 0.4, lookZ = 0;
 
-    if (t < 4.5) {
-      const pCam = easeInOutCubic(invLerp(0, 4.5, t));
+    if (t < S.s2) {
+      const pCam = easeInOutCubic(invLerp(0, S.s2, t));
       camX = lerp(-1.8, 0.25, pCam); camY = lerp(2.5, 0.55, pCam); camZ = lerp(12.2, 6.8, pCam); lookY = lerp(1.4, 0.2, pCam);
-      const pEnter = easeOutBack(invLerp(1.85, 3.25, t));
-      erbiRoot.visible = t > 1.75;
+      const pEnter = easeOutBack(invLerp(S.erbiEnterStart, S.erbiEnterEnd, t));
+      erbiRoot.visible = t > S.erbiEnterStart - 0.1;
       erbiRoot.position.set(lerp(4.2, 0, pEnter), lerp(2.8, 0.2, pEnter) + Math.sin(t * 5) * 0.1, lerp(-3.5, 0.8, pEnter));
-      erbiRoot.scale.setScalar(lerp(0.25, 1.0, clamp(invLerp(1.85, 2.9, t))));
+      erbiRoot.scale.setScalar(lerp(0.25, 1.0, clamp(invLerp(S.erbiEnterStart, S.erbiEnterEnd - 0.2, t))));
       erbiBodyGrp.rotation.set(0, lerp(1.4, -0.1, pEnter), -0.07 + Math.sin(t * 4) * 0.05);
       orbitRingGrp.rotation.z = 0.28 + t * 0.9; orbitRingGrp.rotation.y = t * 1.4;
       setFaceIfChanged("happy", blink, 0, 0.1);
-    } else if (t < 9.2) {
-      const angle = (invLerp(4.5, 9.2, t) - 0.5) * 1.15;
+    } else if (t < S.s3) {
+      const angle = (invLerp(S.s2, S.s3, t) - 0.5) * 1.15;
       camX = Math.sin(angle) * 6.5; camZ = Math.cos(angle) * 6.4; camY = 0.55 + Math.sin(t * 2.2) * 0.35; lookY = 0.25;
       const hop = Math.abs(Math.sin(t * 6.4)), sq = 1 + (hop - 0.5) * 0.14;
       erbiRoot.visible = true;
@@ -1852,41 +1809,42 @@
       erbiBodyGrp.rotation.set(Math.sin(t * 6.4) * 0.12, Math.sin(t * 3.2) * 0.35, Math.sin(t * 6.4) * 0.16);
       orbitRingGrp.rotation.y = t * 3.2; orbitRingGrp.rotation.z = 0.28 + Math.sin(t * 5) * 0.2;
       setFaceIfChanged(hop > 0.35 ? "dance" : "happy", 0, Math.sin(t * 3.2) * 0.4, 0);
-    } else if (t < 14.2) {
+    } else if (t < S.s4) {
       erbiRoot.visible = true; erbiRoot.scale.setScalar(1.0);
-      if (t < 12.1) {
-        const p3 = easeOutCubic(invLerp(9.2, 10.2, t));
+      if (t < S.s3Zoom) {
+        const p3 = easeOutCubic(invLerp(S.s3, S.s3 + 1.0, t));
         camX = lerp(0.5, 0, p3); camY = lerp(0.7, 0.85, p3); camZ = lerp(6.8, 7.6, p3); lookY = 0.2;
         erbiRoot.position.set(0.95, -0.45 + Math.sin(t * 2.5) * 0.06, 1.8);
         erbiBodyGrp.rotation.set(0, -0.48, -0.08); orbitRingGrp.rotation.y = t * 0.6;
         setFaceIfChanged("confused", blink, -0.8, 0.2);
       } else {
-        const zIn = easeOutCubic(invLerp(12.1, 12.75, t));
-        camX = 0; camY = lerp(0.85, 0.2, zIn); camZ = lerp(7.6, 4.75, zIn); lookY = 0.15; lookZ = 1.2;
-        erbiRoot.position.set(lerp(0.95, 0, zIn), lerp(-0.45, 0.15, zIn) + Math.sin(t * 4) * 0.05, lerp(1.8, 1.2, zIn));
+        const zIn = easeOutCubic(invLerp(S.s3Zoom, S.s3Zoom + 0.6, t));
+        camX = 0; camY = lerp(0.85, 0.2, zIn); camZ = lerp(7.6, 5.1, zIn); lookY = 0.15; lookZ = 1.2;
+        erbiRoot.position.set(lerp(0.95, 0, zIn), lerp(-0.45, 0.1, zIn) + Math.sin(t * 4) * 0.05, lerp(1.8, 1.2, zIn));
         erbiBodyGrp.rotation.set(0.05, lerp(-0.48, 0.05, zIn), lerp(-0.08, -0.1, zIn));
         orbitRingGrp.rotation.y = t * 1.8;
-        setFaceIfChanged(t >= 12.65 ? "wink" : "confused", 0, 0, 0);
+        setFaceIfChanged(t >= S.cues.c6.start - 0.05 ? "wink" : "confused", 0, 0, 0);
       }
-    } else if (t < 19.5) {
+    } else if (t < S.s5) {
       camX = 0; camY = 0.35; camZ = 7.4; lookY = 0.25;
-      const p4 = easeOutCubic(invLerp(14.2, 14.9, t));
+      const p4 = easeOutCubic(invLerp(S.s4, S.s4 + 0.7, t));
       erbiRoot.visible = true;
-      erbiRoot.position.set(lerp(0, 1.05, p4), lerp(0.15, 2.32, p4) + Math.sin(t * 4.2) * 0.08, 1.0);
+      erbiRoot.position.set(lerp(0, 1.05, p4), lerp(0.1, 2.32, p4) + Math.sin(t * 4.2) * 0.08, 1.0);
       erbiRoot.scale.setScalar(lerp(1.0, 0.56, p4));
       erbiBodyGrp.rotation.set(0.06, -0.22 + Math.sin(t * 2.5) * 0.1, -0.06);
       orbitRingGrp.rotation.y = t * 2.4;
-      setFaceIfChanged(t > 17.1 ? "dance" : "happy", blink, -0.2, -0.35);
+      setFaceIfChanged(t >= S.cues.c8.start ? "dance" : "happy", blink, -0.2, -0.35);
     } else {
-      const s5 = easeOutCubic(invLerp(19.5, 24.0, t));
-      camX = 0; camY = lerp(0.55, 0.25, s5); camZ = lerp(8.1, 5.85, s5); lookY = 0.25;
-      const heroIn = easeOutBack(invLerp(19.5, 20.3, t));
+      // Scene 5: Cleanly framed between top headline and bottom ERBIUM logo
+      const s5p = easeOutCubic(invLerp(S.s5, S.total, t));
+      camX = 0; camY = lerp(0.55, 0.32, s5p); camZ = lerp(8.7, 7.05, s5p); lookY = 0.28;
+      const heroIn = easeOutBack(invLerp(S.s5, S.s5 + 0.8, t));
       erbiRoot.visible = true;
-      erbiRoot.position.set(0, 0.22 + Math.sin(t * 3.5) * 0.08, 0.6);
-      erbiRoot.scale.setScalar(lerp(0.65, 1.08, heroIn));
-      erbiBodyGrp.rotation.set(0.03, Math.sin(t * 1.6) * 0.14, -0.07);
+      erbiRoot.position.set(0, 0.32 + Math.sin(t * 3.5) * 0.08, 0.5);
+      erbiRoot.scale.setScalar(lerp(0.62, 0.94, heroIn));
+      erbiBodyGrp.rotation.set(0.03, Math.sin(t * 1.6) * 0.14, -0.06);
       orbitRingGrp.rotation.y = t * 2.1; orbitRingGrp.rotation.z = 0.28;
-      setFaceIfChanged(t > 21.8 ? "happy" : "wink", blink, 0, 0);
+      setFaceIfChanged(t >= S.cues.c10.start ? "happy" : "wink", blink, 0, 0);
     }
 
     camera.position.set(camX, camY, camZ);
@@ -1896,7 +1854,7 @@
   }
 
   /* =========================================================
-     6. VOICE STUDIO UI (LINE RECORDING + UPLOAD + AUTO-ADJUST)
+     7. VOICE STUDIO UI + AUTO-LOAD SAVED CLIPS
      ========================================================= */
   const cueListEl = document.getElementById("cue-list");
   const activeClipsBadge = document.getElementById("active-clips-badge");
@@ -1904,33 +1862,39 @@
   const fullVoiceInput = document.getElementById("full-voice-input");
   const fullVoiceName = document.getElementById("full-voice-name");
   const fullVoiceInfo = document.getElementById("full-voice-info");
+  const exportStatus = document.getElementById("export-status");
 
   let uploadTargetCueId = null;
   let micRecorder = null;
   let micStream = null;
-  let recordingTarget = null; // cueId or "FULL"
+  let recordingTarget = null;
 
   function updateClipsBadge() {
     if (audio.voiceMode === "full") {
       activeClipsBadge.textContent = audio.processedFullBuffer
-        ? `Full track (${audio.processedFullBuffer.finalDur.toFixed(1)}s)`
-        : "No full track";
+        ? `Full (${audio.processedFullBuffer.finalDur.toFixed(1)}s) · Reel ${S.total.toFixed(1)}s`
+        : `No full track · ${S.total.toFixed(1)}s`;
     } else {
       const count = Object.keys(audio.processedLineBuffers).length;
-      activeClipsBadge.textContent = `${count} / ${VOICE_CUES.length} lines ready`;
+      activeClipsBadge.textContent = `${count} / ${VOICE_CUES.length} lines · Reel ${S.total.toFixed(1)}s`;
     }
+    if (!isExporting) {
+      exportStatus.textContent = `Ready · Renders exact ${S.total.toFixed(1)}s vertical reel at 720×1280`;
+    }
+    syncHudBar();
   }
 
   function renderCueCards() {
     cueListEl.innerHTML = VOICE_CUES.map(c => {
       const item = audio.processedLineBuffers[c.id];
+      const slot = S.cues[c.id] || { start: 0, end: c.defDur };
       const isRec = recordingTarget === c.id;
       const meta = item ? `✓ ${item.finalDur.toFixed(1)}s (${item.rate.toFixed(2)}x)` : "";
       return `
-        <div class="cue-card ${item ? "has-audio" : ""} ${isRec ? "is-rec" : ""}">
+        <div class="cue-card ${item ? "has-audio" : ""} ${isRec ? "is-rec" : ""}" data-card="${c.id}">
           <div class="cue-top">
             <span class="cue-role ${c.role}">${c.label}</span>
-            <span class="cue-time">${c.start.toFixed(1)}s – ${c.end.toFixed(1)}s</span>
+            <span class="cue-time">${slot.start.toFixed(1)}s – ${slot.end.toFixed(1)}s</span>
           </div>
           <div class="cue-text">"${c.text}"</div>
           <div class="cue-acts">
@@ -1948,18 +1912,15 @@
     cueListEl.querySelectorAll("[data-prev]").forEach(b => b.addEventListener("click", () => audio.previewLine(b.dataset.prev)));
     cueListEl.querySelectorAll("[data-clr]").forEach(b => b.addEventListener("click", () => {
       delete audio.rawLineBuffers[b.dataset.clr];
+      deleteClipBlob(b.dataset.clr);
       audio.reprocessAll();
       renderCueCards();
-      updateClipsBadge();
     }));
     updateClipsBadge();
   }
 
   async function toggleMicRecord(target) {
-    if (micRecorder && micRecorder.state === "recording") {
-      micRecorder.stop();
-      return;
-    }
+    if (micRecorder && micRecorder.state === "recording") { micRecorder.stop(); return; }
     try {
       audio.init();
       micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -1973,23 +1934,22 @@
         micStream = null;
         const finishedTarget = recordingTarget;
         recordingTarget = null;
-        document.getElementById("btn-rec-full").textContent = "🎙️ Record Full 24s Live";
+        document.getElementById("btn-rec-full").textContent = "🎙️ Record Full Reel Live";
         try {
           const decoded = await audio.decodeBlobOrFile(blob);
           if (finishedTarget === "FULL") {
             audio.rawFullBuffer = decoded;
+            saveClipBlob("FULL", blob);
             audio.reprocessAll();
             fullVoiceName.textContent = "🎙️ Live Recorded Voiceover";
-            fullVoiceInfo.textContent = `Auto-adjusted: ${audio.processedFullBuffer.finalDur.toFixed(1)}s (${audio.processedFullBuffer.rate.toFixed(2)}x)`;
+            fullVoiceInfo.textContent = `Natural speed: ${audio.processedFullBuffer.finalDur.toFixed(1)}s (${audio.processedFullBuffer.rate.toFixed(2)}x)`;
           } else {
             audio.rawLineBuffers[finishedTarget] = decoded;
+            saveClipBlob(finishedTarget, blob);
             audio.reprocessAll();
           }
-        } catch (err) {
-          alert("Could not decode recorded audio. Please try again.");
-        }
+        } catch { alert("Could not decode recorded audio. Please try again."); }
         renderCueCards();
-        updateClipsBadge();
       };
       micRecorder.start();
       if (target === "FULL") {
@@ -1997,61 +1957,57 @@
         startFromZero();
       }
       renderCueCards();
-    } catch (err) {
-      alert("Microphone access denied. Allow mic permission in Chrome to record directly, or use 📁 Upload!");
+    } catch {
+      alert("Microphone access denied. Allow mic permission in Chrome, or use 📁 Upload!");
     }
   }
 
   lineFileInput.addEventListener("change", async e => {
-    const f = e.target.files[0];
-    e.target.value = "";
+    const f = e.target.files[0]; e.target.value = "";
     if (!f || !uploadTargetCueId) return;
     try {
       audio.rawLineBuffers[uploadTargetCueId] = await audio.decodeBlobOrFile(f);
+      saveClipBlob(uploadTargetCueId, f);
       audio.reprocessAll();
       renderCueCards();
-    } catch {
-      alert("Unsupported audio format. Please upload MP3, WAV, or M4A.");
-    }
+    } catch { alert("Unsupported audio format. Please upload MP3, WAV, or M4A."); }
   });
 
   document.getElementById("full-voice-drop").addEventListener("click", () => fullVoiceInput.click());
   fullVoiceInput.addEventListener("change", async e => {
-    const f = e.target.files[0];
-    e.target.value = "";
+    const f = e.target.files[0]; e.target.value = "";
     if (!f) return;
     try {
       audio.rawFullBuffer = await audio.decodeBlobOrFile(f);
+      saveClipBlob("FULL", f);
       audio.reprocessAll();
       fullVoiceName.textContent = "✓ " + f.name;
-      fullVoiceInfo.textContent = `Auto-adjusted: ${audio.processedFullBuffer.finalDur.toFixed(1)}s (${audio.processedFullBuffer.rate.toFixed(2)}x)`;
+      fullVoiceInfo.textContent = `Natural speed: ${audio.processedFullBuffer.finalDur.toFixed(1)}s (${audio.processedFullBuffer.rate.toFixed(2)}x)`;
       updateClipsBadge();
-    } catch {
-      alert("Could not load that audio file. Try MP3, WAV, or M4A.");
-    }
+    } catch { alert("Could not load that audio file. Try MP3, WAV, or M4A."); }
   });
 
   document.getElementById("btn-rec-full").addEventListener("click", () => toggleMicRecord("FULL"));
   document.getElementById("btn-clear-full").addEventListener("click", () => {
     audio.rawFullBuffer = null;
+    deleteClipBlob("FULL");
     audio.reprocessAll();
     fullVoiceName.textContent = "📁 Click to Upload Voiceover (.mp3 / .wav / .m4a)";
-    fullVoiceInfo.textContent = "Auto-trims silence, boosts clarity & auto-ducks music while you speak";
+    fullVoiceInfo.textContent = "Plays at natural 1.0x speed & stretches video to match your track length";
     updateClipsBadge();
   });
 
-  // Voice Mode Tabs
   document.querySelectorAll("[data-vtab]").forEach(btn => {
     btn.addEventListener("click", () => {
       audio.voiceMode = btn.dataset.vtab;
       document.querySelectorAll("[data-vtab]").forEach(b => b.classList.toggle("active", b === btn));
       document.getElementById("tab-lines").style.display = audio.voiceMode === "lines" ? "block" : "none";
       document.getElementById("tab-full").style.display = audio.voiceMode === "full" ? "block" : "none";
-      updateClipsBadge();
+      audio.reprocessAll();
+      renderCueCards();
     });
   });
 
-  // Auto-Adjust Toggles & Sliders
   const bindOpt = (id, key) => {
     document.getElementById(id).addEventListener("change", e => {
       audio.opts[key] = e.target.checked;
@@ -2059,12 +2015,18 @@
       renderCueCards();
     });
   };
+  bindOpt("opt-sync-video", "syncVideo");
   bindOpt("opt-trim", "trim");
-  bindOpt("opt-fit", "fit");
   bindOpt("opt-boost", "boost");
   bindOpt("opt-duck", "duck");
   bindOpt("opt-erbi-pitch", "erbiPitch");
 
+  document.getElementById("rng-voice-speed").addEventListener("input", e => {
+    audio.baseSpeed = Number(e.target.value) / 100;
+    document.getElementById("val-voice-speed").textContent = audio.baseSpeed.toFixed(2) + "x";
+    audio.reprocessAll();
+    renderCueCards();
+  });
   document.getElementById("rng-voice-vol").addEventListener("input", e => {
     const v = Number(e.target.value);
     document.getElementById("val-voice-vol").textContent = v + "%";
@@ -2078,28 +2040,55 @@
   document.getElementById("rng-full-offset").addEventListener("input", e => {
     audio.fullOffset = Number(e.target.value) / 10;
     document.getElementById("val-full-offset").textContent = (audio.fullOffset >= 0 ? "+" : "") + audio.fullOffset.toFixed(1) + "s";
+    audio.reprocessAll();
+    updateClipsBadge();
   });
 
-  renderCueCards();
+  // Restore previously saved clips automatically after user's first click/load
+  let savedBlobsPending = null;
+  async function restoreSavedBlobsIfAny() {
+    if (!savedBlobsPending) return;
+    const blobs = savedBlobsPending;
+    savedBlobsPending = null;
+    let restored = 0;
+    for (const [k, blob] of Object.entries(blobs)) {
+      try {
+        const dec = await audio.decodeBlobOrFile(blob);
+        if (k === "FULL") audio.rawFullBuffer = dec;
+        else audio.rawLineBuffers[k] = dec;
+        restored++;
+      } catch {}
+    }
+    if (restored > 0) {
+      audio.reprocessAll();
+      renderCueCards();
+      if (audio.processedFullBuffer) {
+        fullVoiceName.textContent = "✓ Saved Voiceover Restored";
+        fullVoiceInfo.textContent = `Natural speed: ${audio.processedFullBuffer.finalDur.toFixed(1)}s`;
+      }
+    }
+  }
+  loadAllSavedBlobs().then(blobs => {
+    if (Object.keys(blobs).length > 0) {
+      savedBlobsPending = blobs;
+      document.addEventListener("pointerdown", restoreSavedBlobsIfAny, { once: true });
+    }
+  });
 
   /* =========================================================
-     7. 1-CLICK HD VIDEO DOWNLOAD ENGINE (COMPOSITE CANVAS + AUDIO)
+     8. 1-CLICK HD VIDEO DOWNLOAD ENGINE (EXACT DYNAMIC LENGTH)
      ========================================================= */
   const exportCanvas = document.createElement("canvas");
-  exportCanvas.width = HUD_W;
-  exportCanvas.height = HUD_H;
+  exportCanvas.width = HUD_W; exportCanvas.height = HUD_H;
   const ectx = exportCanvas.getContext("2d");
 
   const btnExportVideo = document.getElementById("btn-export-video");
   const btnQuickDl = document.getElementById("btn-quick-dl");
-  const exportStatus = document.getElementById("export-status");
   const exportOverlay = document.getElementById("export-overlay");
   const exportOverlayTxt = document.getElementById("export-overlay-txt");
   const btnCancelExport = document.getElementById("btn-cancel-export");
 
-  let isExporting = false;
-  let videoRecorder = null;
-  let exportCancelled = false;
+  let isExporting = false, videoRecorder = null, exportCancelled = false;
 
   function pickBestVideoMime() {
     const list = [
@@ -2115,15 +2104,17 @@
     return { mime: "", ext: "webm" };
   }
 
-  function startVideoExport() {
+  async function startVideoExport() {
     if (isExporting) return;
     if (!window.MediaRecorder || !exportCanvas.captureStream) {
-      alert("Your browser does not support built-in video export. Open this page in Chrome/Edge on laptop or Android!");
+      alert("Open in Chrome/Edge on laptop or Android to use built-in video export!");
       return;
     }
 
     audio.init();
+    await restoreSavedBlobsIfAny();
     audio.reprocessAll();
+
     const audioStream = audio.getExportAudioStream();
     const videoStream = exportCanvas.captureStream(30);
     const combined = new MediaStream([
@@ -2149,35 +2140,24 @@
     videoRecorder.onstop = () => {
       isExporting = false;
       exportOverlay.classList.remove("show");
-      btnExportVideo.disabled = false;
-      btnQuickDl.disabled = false;
+      btnExportVideo.disabled = false; btnQuickDl.disabled = false;
       btnExportVideo.textContent = "⬇ Download 9:16 HD Video (With Voice & Music)";
-
-      if (exportCancelled) {
-        exportStatus.textContent = "Export cancelled.";
-        return;
-      }
-
+      if (exportCancelled) { exportStatus.textContent = "Export cancelled."; return; }
       const blob = new Blob(chunks, { type: fmt.mime || "video/webm" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `Erbium-NewYear-Reel.${fmt.ext}`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
+      a.href = url; a.download = `Erbium-NewYear-Reel.${fmt.ext}`;
+      document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       exportStatus.textContent = `✓ Downloaded Erbium-NewYear-Reel.${fmt.ext} (${(blob.size / 1048576).toFixed(1)} MB)`;
     };
 
     isExporting = true;
-    btnExportVideo.disabled = true;
-    btnQuickDl.disabled = true;
-    btnExportVideo.textContent = "🎬 Rendering 24s HD Reel…";
+    btnExportVideo.disabled = true; btnQuickDl.disabled = true;
+    btnExportVideo.textContent = `🎬 Rendering ${S.total.toFixed(1)}s HD Reel…`;
     exportOverlay.classList.add("show");
-    exportStatus.textContent = "Keep this tab open for 24s while rendering…";
+    exportStatus.textContent = `Keep this tab open for ${S.total.toFixed(0)}s while rendering…`;
 
-    // Render frame 0 before starting recorder
     renderTimeline(0);
     ectx.drawImage(glCanvas, 0, 0, HUD_W, HUD_H);
     ectx.drawImage(hudCanvas, 0, 0, HUD_W, HUD_H);
@@ -2189,18 +2169,14 @@
   btnExportVideo.addEventListener("click", startVideoExport);
   btnQuickDl.addEventListener("click", startVideoExport);
   btnCancelExport.addEventListener("click", () => {
-    exportCancelled = true;
-    playing = false;
-    audio.stopVoices();
+    exportCancelled = true; playing = false; audio.stopVoices();
     if (videoRecorder && videoRecorder.state !== "inactive") videoRecorder.stop();
   });
 
   /* =========================================================
-     8. PLAYBACK LOOP & CONTROLS
+     9. PLAYBACK LOOP & CONTROLS
      ========================================================= */
-  let playing = false;
-  let elapsed = 0;
-  let lastNow = 0;
+  let playing = false, elapsed = 0, lastNow = 0;
 
   const startGate = document.getElementById("start-gate");
   const playStartBtn = document.getElementById("play-start-btn");
@@ -2214,13 +2190,14 @@
   const timeReadout = document.getElementById("time-readout");
 
   function syncHudBar() {
-    progFill.style.width = ((elapsed / DURATION) * 100).toFixed(2) + "%";
-    timeReadout.textContent = `${elapsed.toFixed(1).padStart(4, "0")} / ${DURATION.toFixed(1)}s`;
+    progFill.style.width = ((elapsed / S.total) * 100).toFixed(2) + "%";
+    timeReadout.textContent = `${elapsed.toFixed(1).padStart(4, "0")} / ${S.total.toFixed(1)}s`;
     btnPause.textContent = playing ? "⏸ Pause" : "▶ Play";
   }
 
-  function startFromZero() {
+  async function startFromZero() {
     audio.init();
+    await restoreSavedBlobsIfAny();
     audio.reset();
     audio.reprocessAll();
     elapsed = 0;
@@ -2234,18 +2211,15 @@
   playStartBtn.addEventListener("click", startFromZero);
   btnReplay.addEventListener("click", startFromZero);
 
-  btnPause.addEventListener("click", () => {
+  btnPause.addEventListener("click", async () => {
     if (isExporting) return;
     audio.init();
-    if (elapsed >= DURATION) return startFromZero();
+    await restoreSavedBlobsIfAny();
+    if (elapsed >= S.total) return startFromZero();
     playing = !playing;
     lastNow = performance.now();
-    if (playing) {
-      startGate.classList.add("hidden");
-      audio.scheduleVoicesFrom(elapsed);
-    } else {
-      audio.stopVoices();
-    }
+    if (playing) { startGate.classList.add("hidden"); audio.scheduleVoicesFrom(elapsed); }
+    else audio.stopVoices();
     syncHudBar();
   });
 
@@ -2269,24 +2243,24 @@
   progTrack.addEventListener("click", e => {
     if (isExporting) return;
     const r = progTrack.getBoundingClientRect();
-    elapsed = clamp((e.clientX - r.left) / r.width) * DURATION;
+    elapsed = clamp((e.clientX - r.left) / r.width) * S.total;
     audio.reset();
     if (playing) audio.scheduleVoicesFrom(elapsed);
     renderTimeline(elapsed);
     syncHudBar();
   });
 
-  // Render crisp poster frame once fonts load
+  renderCueCards();
   drawErbiFace("happy", 0, 0, 0);
   renderTimeline(3.4);
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
-      drawNeonSign();
-      lastFaceKey = "";
+      drawNeonSign(); lastFaceKey = "";
       renderTimeline(playing ? elapsed : 3.4);
     });
   }
 
+  let lastHighlightId = "";
   function loop(now) {
     requestAnimationFrame(loop);
     if (!playing) return;
@@ -2294,8 +2268,8 @@
     lastNow = now;
     elapsed += dt;
 
-    if (elapsed >= DURATION) {
-      elapsed = DURATION;
+    if (elapsed >= S.total) {
+      elapsed = S.total;
       playing = false;
       audio.stopVoices();
     }
@@ -2303,15 +2277,26 @@
     audio.update(elapsed);
     renderTimeline(elapsed);
 
+    // Highlight currently speaking cue card in Studio
+    let activeId = "";
+    for (const c of VOICE_CUES) {
+      const slot = S.cues[c.id];
+      if (slot && elapsed >= slot.start && elapsed <= slot.end) { activeId = c.id; break; }
+    }
+    if (activeId !== lastHighlightId) {
+      lastHighlightId = activeId;
+      cueListEl.querySelectorAll(".cue-card").forEach(el => el.classList.toggle("is-speaking", el.dataset.card === activeId));
+    }
+
     if (isExporting) {
       ectx.drawImage(glCanvas, 0, 0, HUD_W, HUD_H);
       ectx.drawImage(hudCanvas, 0, 0, HUD_W, HUD_H);
-      const pct = Math.min(100, Math.round((elapsed / DURATION) * 100));
+      const pct = Math.min(100, Math.round((elapsed / S.total) * 100));
       exportOverlayTxt.textContent = `Rendering HD Reel ${pct}%`;
-      if (elapsed >= DURATION && videoRecorder && videoRecorder.state === "recording") {
+      if (elapsed >= S.total && videoRecorder && videoRecorder.state === "recording") {
         setTimeout(() => {
           if (videoRecorder && videoRecorder.state === "recording") videoRecorder.stop();
-        }, 180);
+        }, 200);
       }
     }
 
